@@ -4,7 +4,6 @@ import type { Project } from "@/data/site";
 export default function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
     <article className="project-card">
-      <div className="project-number">0{index + 1}</div>
       {project.demo && <span className="live-badge"><span/> Live</span>}
       <p className="eyebrow">{project.eyebrow}</p>
       <h3>{project.title}</h3>
