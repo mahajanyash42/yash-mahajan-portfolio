@@ -1,17 +1,61 @@
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Github, Globe } from "lucide-react";
-import { projects } from "@/data/site";
+import { notFound } from "next/navigation";
+import { PROJECTS, CATEGORY } from "@/data/site";
+import { ToolChip } from "@/components/ToolChip";
+import ArchFlow from "@/components/ArchFlow";
 
-export function generateStaticParams() { return projects.map(p => ({ slug: p.slug })); }
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+export function generateStaticParams() {
+  return PROJECTS.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const project = projects.find(p => p.slug === slug);
-  if (!project) notFound();
-  return <main className="case-page">
-    <div className="case-nav section-shell"><Link href="/#projects"><ArrowLeft size={17}/> Back to portfolio</Link><div className="case-nav-links">{project.demo && <a href={project.demo} target="_blank" rel="noreferrer"><Globe size={17}/> Live demo <ArrowUpRight size={15}/></a>}<a href={project.github} target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={15}/></a></div></div>
-    <section className="case-hero section-shell"><p className="eyebrow">{project.eyebrow}</p><h1>{project.title}</h1><p>{project.summary}</p><div className="impact impact--large">{project.impact}</div><div className="chips">{project.stack.map(s=><span key={s}>{s}</span>)}</div></section>
-    <section className="case-content section-shell"><div className="case-block"><p className="section-label">The challenge</p><h2>Why this problem needed a different architecture</h2><p>{project.challenge}</p></div><div className="case-block"><p className="section-label">The solution</p><h2>How I approached it</h2><p>{project.solution}</p></div><div className="case-columns"><div><p className="section-label">Architecture</p><ol>{project.architecture.map(x=><li key={x}>{x}</li>)}</ol></div><div><p className="section-label">Results</p><ul>{project.results.map(x=><li key={x}>{x}</li>)}</ul></div></div></section>
-    <footer className="footer section-shell"><span>Yash Mahajan</span><Link href="/#projects">More projects <ArrowUpRight size={15}/></Link></footer>
-  </main>
+  const p = PROJECTS.find((x) => x.slug === slug);
+  if (!p) return {};
+  const description = `${p.metric} ${p.metricLabel}. ${p.summary}`;
+  return { title: p.name, description, openGraph: { title: `${p.name} · Yash Mahajan`, description, type: "article" }, twitter: { card: "summary_large_image", title: p.name, description } };
+}
+
+export default async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const i = PROJECTS.findIndex((x) => x.slug === slug);
+  if (i < 0) notFound();
+  const p = PROJECTS[i];
+  const pv = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length];
+  const nx = PROJECTS[(i + 1) % PROJECTS.length];
+  return (
+    <main>
+      <section className="band case pagehead" id="case">
+        <div className="wrap">
+          <Link className="back" href="/projects">← All projects</Link>
+          <div className="c-head">
+            <div>
+              <span className="kind">{CATEGORY[p.c]}</span>
+              <h1 className="c-title">{p.name}</h1>
+              <p className="c-where">{p.where}</p>
+            </div>
+            <div className="c-metric"><strong>{p.metric}</strong><span>{p.metricLabel}</span></div>
+          </div>
+          <div className="c-three">
+            <div className="c-box"><h3><small>01</small>The goal</h3><p>{p.goal}</p></div>
+            <div className="c-box"><h3><small>02</small>What I built</h3><ul>{p.built.map((x) => <li key={x}>{x}</li>)}</ul></div>
+            <div className="c-box res"><h3><small>03</small>The result</h3><ul>{p.results.map((x) => <li key={x}>{x}</li>)}</ul></div>
+          </div>
+          <ArchFlow arch={p.arch} />
+          <div className="c-foot">
+            <div className="tags">{p.tags.map((t) => <ToolChip key={t} t={t} />)}</div>
+            <div className="c-links">
+              {p.link && <a className="main" href={p.link.href}>{p.link.label} ↗</a>}
+              <Link href="/contact">Ask me about it</Link>
+            </div>
+          </div>
+          <div className="pn">
+            <Link href={"/projects/" + pv.slug}><small>← Previous</small><b>{pv.name}</b></Link>
+            <Link href={"/projects/" + nx.slug}><small>Next →</small><b>{nx.name}</b></Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
 }
