@@ -56,23 +56,42 @@ export async function POST(req: Request) {
         return text;
       };
       const check = (text: string) => {
-        if (jd) { const p = parseJD(text); return { p, v: validate(p.headline + " " + p.rows.map((r: { evidence: string }) => r.evidence).join(" "), seen) }; }
+        if (jd) {
+          const p = parseJD(text);
+          // claims live in strong/partial rows; gap rows may name the missing skill
+          const claimed = p.rows.filter((r: { match: string }) => r.match !== "gap").map((r: { evidence: string }) => r.evidence).join(" ");
+          const v = validate(p.headline + " " + claimed, seen);
+          const cites = validate(p.headline + " " + p.rows.map((r: { evidence: string }) => r.evidence).join(" "), seen);
+          return { p, v: { ...v, cites: cites.cites, badC: cites.badC } };
+        }
         const [answer] = splitFollowups(text);
         return { p: null, v: validate(answer, seen) };
       };
       try {
         let text = await loop("required", false);
         let { p, v } = check(text);
-        send({ t: "validate", nums: v.nums.length, cites: v.cites.length, docs: seen.size, bad: v.bad, badC: v.badC, calls });
-        if (calls && (v.bad.length || v.badC.length)) {
-          send({ t: "repair", flagged: [...v.bad, ...v.badC] });
-          messages.push({ role: "user", content: `Fact check failed. ${v.bad.length ? "These figures are not in your tool results: " + v.bad.join(", ") + ". " : ""}${v.badC.length ? "These citation ids were never returned by a tool: " + v.badC.join(", ") + ". " : ""}Rewrite your answer: remove or correct those items, use only facts and ids from the tool results, and keep the same format${jd ? " (JSON only)" : ", including the FOLLOWUPS line"}.` });
+        const report = (after?: string) => send({ t: "validate", nums: v.nums.length, cites: v.cites.length, docs: seen.size, bad: v.bad, badC: v.badC, badT: v.badT, calls, after });
+        report();
+        if (calls && (v.bad.length || v.badC.length || v.badT.length)) {
+          send({ t: "repair", flagged: [...v.bad, ...v.badC, ...v.badT] });
+          messages.push({ role: "user", content: `Fact check failed. ${v.bad.length ? "These figures are not in your tool results: " + v.bad.join(", ") + ". " : ""}${v.badC.length ? "These citation ids were never returned by a tool: " + v.badC.join(", ") + ". " : ""}${v.badT.length ? "These names are not in any tool result, so they are not supported: " + v.badT.join(", ") + (jd ? ". A requirement whose skill is not named in the tool results is a gap. " : ". ") : ""}Rewrite your answer: remove or correct those items, use only facts and ids from the tool results, and keep the same format${jd ? " (JSON only)" : ", including the FOLLOWUPS line"}.` });
           const fixed = await loop("auto", true);
-          if (fixed) { text = fixed; ({ p, v } = check(text)); send({ t: "validate", nums: v.nums.length, cites: v.cites.length, docs: seen.size, bad: v.bad, badC: v.badC, calls, after: "repair" }); }
+          if (fixed) { text = fixed; ({ p, v } = check(text)); report("repair"); }
         }
-        const ok = calls > 0 && !v.bad.length && !v.badC.length;
-        if (jd) send({ t: "final", jd: p, ok, bad: v.bad, cites: v.cites.length, calls });
-        else { const [answer, followups] = splitFollowups(text); send({ t: "final", text: answer, followups, ok, bad: v.bad, cites: v.cites.length, calls }); }
+        // hard rules for job matching: a claimed match needs a real citation and no unsupported names
+        if (jd && p) {
+          p.rows = p.rows.map((r: { requirement: string; match: string; evidence: string }) => {
+            if (r.match === "gap") return r;
+            const rv = validate(r.evidence, seen);
+            if (!rv.cites.length || rv.badC.length) return { ...r, match: "gap", evidence: "No evidence found in his sources." };
+            if (rv.badT.length) return { ...r, match: "partial" };
+            return r;
+          });
+        }
+        const flagged = [...v.bad, ...v.badT];
+        const ok = calls > 0 && !v.bad.length && !v.badC.length && !v.badT.length;
+        if (jd) send({ t: "final", jd: p, ok, bad: flagged, cites: v.cites.length, calls });
+        else { const [answer, followups] = splitFollowups(text); send({ t: "final", text: answer, followups, ok, bad: flagged, cites: v.cites.length, calls }); }
       } catch (e) {
         console.error("agent run failed:", e);
         const err = e as { status?: number; detail?: string; message?: string };

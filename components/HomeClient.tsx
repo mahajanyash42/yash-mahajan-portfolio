@@ -284,7 +284,8 @@ export default function HomeClient() {
         push(`<span class="k">validator</span> ${e.nums} figure${e.nums === 1 ? "" : "s"} · ${e.cites} citation${e.cites === 1 ? "" : "s"} checked against ${e.docs} retrieved docs${e.after ? " (after repair)" : ""}`);
         if (e.bad?.length) push(`<span class="k">validator</span> <span style="color:#b07a00">⚠ not found in sources: ${e.bad.map(esc).join(", ")}</span>`);
         if (e.badC?.length) push(`<span class="k">validator</span> <span style="color:#b07a00">⚠ cited but never retrieved: ${e.badC.map(esc).join(", ")}</span>`);
-        if (!e.bad?.length && !e.badC?.length && e.calls) push('<span class="k">validator</span> <span class="ok">✓ every figure and citation is grounded</span>');
+        if (e.badT?.length) push(`<span class="k">validator</span> <span style="color:#b07a00">⚠ named but not in sources: ${e.badT.map(esc).join(", ")}</span>`);
+        if (!e.bad?.length && !e.badC?.length && !e.badT?.length && e.calls) push('<span class="k">validator</span> <span class="ok">✓ every figure, name and citation is grounded</span>');
       } else if (e.t === "repair") {
         setPhase("self-correcting");
         push(`<span class="k">validator</span> <span style="color:#b07a00">⚠ flagged ${e.flagged.map(esc).join(", ")} → sending back to the model to fix</span>`);
@@ -378,7 +379,7 @@ export default function HomeClient() {
               <li><b>Knowledge base.</b> One master document about Yash, split into {DOC.size} chunks across four areas: projects, experience, profile and life, stored in Postgres with pgvector.</li>
               <li><b>Hybrid retrieval.</b> Each tool scores chunks two ways, BM25 keywords and OpenAI embeddings in pgvector, then fuses the rankings with reciprocal rank fusion.</li>
               <li><b>Agent.</b> An LLM decides which tools to call and with what search, then answers only from what they return, citing each source.</li>
-              <li><b>Validator.</b> Code, not the model, checks every figure and citation against the retrieved chunks. If something fails, the model gets one chance to fix it.</li>
+              <li><b>Validator.</b> Code, not the model, checks every figure, named skill or tool, and citation against the retrieved chunks. If something fails, the model gets one chance to fix it, and job-match rows without real evidence are downgraded.</li>
             </ol>
             {EVAL.status === "ok" && EVAL.hits && EVAL.n ? (
               <div className="evalbar" aria-label="Retrieval eval results">
