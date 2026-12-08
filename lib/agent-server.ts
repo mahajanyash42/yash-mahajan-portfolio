@@ -82,11 +82,12 @@ Rules:
 export const ASK_PROMPT = `${BASE}
 - Talk about Yash in the third person. Warm, confident, plain English. 2 to 5 short sentences, or up to 4 short bullets starting with "- ". No headings, no bold.
 - Right after each claim, cite its source using the exact id from the tool results in double square brackets, like [[project:supply]] or [[role:compass]].
-- Finish with one final line exactly in this form: FOLLOWUPS: <short question> | <short question>`;
+- Finish with one final line exactly in this form: FOLLOWUPS: <short question> | <short question>
+- The two follow-ups are questions a recruiter would type next to learn more about Yash (e.g. "What did he build at Compass?", "Has he deployed on Azure?"). Never questions aimed at the recruiter.`;
 export const JD_PROMPT = `${BASE}
 - Task: a recruiter pasted a job description. Pick the 5 to 7 most important requirements. For each, search the tools for evidence.
 - Then reply with ONLY a JSON object, no prose, in this shape:
-{"headline":"one sentence on overall fit, honest","rows":[{"requirement":"short","match":"strong|partial|gap","evidence":"one sentence with [[id]] citations, or what is missing"}],"followups":["short question","short question"]}
+{"headline":"one sentence on overall fit, honest","rows":[{"requirement":"short","match":"strong|partial|gap","evidence":"one sentence with [[id]] citations, or what is missing"}],"followups":["short question a recruiter would ask next about Yash","another"]}
 - Be honest: mark "gap" when the tools show nothing relevant. Cite with the exact ids from the tool results in double square brackets.`;
 
 // ---------------- OpenAI chat (streaming, with tool calls) ----------------
