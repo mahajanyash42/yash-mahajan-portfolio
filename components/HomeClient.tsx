@@ -38,7 +38,8 @@ function Rich({ text, bad = [] }: { text: string; bad?: string[] }) {
     return t.split(re).map((p, i) => (bad.includes(p) ? <span key={key + i} className="uv" title="Not found in the sources">{p}</span> : p));
   };
   const inline = (line: string, k: string) => line.replace(/\[\[[^\]]*$/, "").split(/(\[\[[a-z]+:[a-z0-9-]+\]\])/i)
-    .map((seg, i) => (/^\[\[/.test(seg) ? cite(seg.slice(2, -2), k + "c" + i) : <span key={k + "t" + i}>{marks(seg, k + "t" + i)}</span>));
+    .map((seg, i) => (/^\[\[/.test(seg) ? cite(seg.slice(2, -2), k + "c" + i)
+      : <span key={k + "t" + i}>{seg.split(/(\*\*[^*]+\*\*)/).map((p, j) => (/^\*\*[^*]+\*\*$/.test(p) ? <b key={j}>{marks(p.slice(2, -2), k + i + "b" + j)}</b> : <span key={j}>{marks(p.replace(/\*\*/g, ""), k + i + "s" + j)}</span>))}</span>));
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   const out: React.ReactNode[] = [];
   let ul: React.ReactNode[] = [];

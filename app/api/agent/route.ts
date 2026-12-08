@@ -60,12 +60,12 @@ export async function POST(req: Request) {
           const p = parseJD(text);
           // claims live in strong/partial rows; gap rows may name the missing skill
           const claimed = p.rows.filter((r: { match: string }) => r.match !== "gap").map((r: { evidence: string }) => r.evidence).join(" ");
-          const v = validate(p.headline + " " + claimed, seen);
+          const v = validate(p.headline + " " + claimed, seen, q);
           const cites = validate(p.headline + " " + p.rows.map((r: { evidence: string }) => r.evidence).join(" "), seen);
           return { p, v: { ...v, cites: cites.cites, badC: cites.badC } };
         }
         const [answer] = splitFollowups(text);
-        return { p: null, v: validate(answer, seen) };
+        return { p: null, v: validate(answer, seen, q) };
       };
       try {
         let text = await loop("required", false);
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
         if (jd && p) {
           p.rows = p.rows.map((r: { requirement: string; match: string; evidence: string }) => {
             if (r.match === "gap") return r;
-            const rv = validate(r.evidence, seen);
+            const rv = validate(r.evidence, seen, q);
             if (!rv.cites.length || rv.badC.length) return { ...r, match: "gap", evidence: "No evidence found in his sources." };
             if (rv.badT.length) return { ...r, match: "partial" };
             return r;
