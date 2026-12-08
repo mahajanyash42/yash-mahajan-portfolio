@@ -1,0 +1,237 @@
+[
+ {
+  "q": "Has he worked directly with clients or customers?",
+  "expect": [
+   "role:compass",
+   "story:compass-mapping",
+   "skill:fde",
+   "role:ems",
+   "role:jio"
+  ]
+ },
+ {
+  "q": "Can he containerize and deploy an app?",
+  "expect": [
+   "role:ems",
+   "skill:cloud",
+   "project:supply"
+  ]
+ },
+ {
+  "q": "Does he need visa sponsorship to work in the US?",
+  "expect": [
+   "profile:logistics"
+  ]
+ },
+ {
+  "q": "Would he move to New York?",
+  "expect": [
+   "profile:logistics"
+  ]
+ },
+ {
+  "q": "What experience does he have with graph databases?",
+  "expect": [
+   "project:supply",
+   "skill:data",
+   "story:supplygraph-measure"
+  ]
+ },
+ {
+  "q": "How does he stop an LLM from making up numbers?",
+  "expect": [
+   "project:finance",
+   "story:finance-grounding",
+   "project:portfolio-agent"
+  ]
+ },
+ {
+  "q": "Has he trained a machine learning model?",
+  "expect": [
+   "project:insurance",
+   "profile:data-roles"
+  ]
+ },
+ {
+  "q": "Does he know hypothesis testing and statistics?",
+  "expect": [
+   "project:stardigital",
+   "profile:data-roles"
+  ]
+ },
+ {
+  "q": "Can he build dashboards in Tableau?",
+  "expect": [
+   "project:northpeak",
+   "skill:analytics",
+   "project:aga"
+  ]
+ },
+ {
+  "q": "Tell me about a time he caught a mistake in the data",
+  "expect": [
+   "story:northpeak-number",
+   "story:wave-prompt",
+   "project:northpeak"
+  ]
+ },
+ {
+  "q": "What sports does he play?",
+  "expect": [
+   "life:football",
+   "life:cricket",
+   "life:overview"
+  ]
+ },
+ {
+  "q": "Does he have mentoring or teaching experience?",
+  "expect": [
+   "role:ta",
+   "life:stage"
+  ]
+ },
+ {
+  "q": "What did he do at Jio?",
+  "expect": [
+   "role:jio"
+  ]
+ },
+ {
+  "q": "When can he start a full-time job?",
+  "expect": [
+   "profile:summary",
+   "profile:logistics"
+  ]
+ },
+ {
+  "q": "What is his GPA?",
+  "expect": [
+   "edu:ms",
+   "edu:be"
+  ]
+ },
+ {
+  "q": "Has he used Microsoft Azure?",
+  "expect": [
+   "role:ems",
+   "project:ems",
+   "skill:cloud"
+  ]
+ },
+ {
+  "q": "Any experience with healthcare data?",
+  "expect": [
+   "project:ems",
+   "role:wave",
+   "project:waveportal",
+   "story:ems-humans"
+  ]
+ },
+ {
+  "q": "Has he built workflow automations with no-code tools?",
+  "expect": [
+   "project:grants",
+   "skill:automation",
+   "project:foodbridge"
+  ]
+ },
+ {
+  "q": "How does he evaluate an AI system?",
+  "expect": [
+   "project:finance",
+   "story:supplygraph-measure",
+   "skill:agents",
+   "project:supply"
+  ]
+ },
+ {
+  "q": "What is the hardest problem he has solved?",
+  "expect": [
+   "story:hardest"
+  ]
+ },
+ {
+  "q": "How does he respond to stakeholder feedback?",
+  "expect": [
+   "story:feedback"
+  ]
+ },
+ {
+  "q": "What is he learning these days?",
+  "expect": [
+   "work:learning"
+  ]
+ },
+ {
+  "q": "What kind of company does he want to join?",
+  "expect": [
+   "work:next"
+  ]
+ },
+ {
+  "q": "Does he play a musical instrument?",
+  "expect": [
+   "life:keys"
+  ]
+ },
+ {
+  "q": "Did he take on leadership roles in college?",
+  "expect": [
+   "life:college",
+   "edu:be",
+   "life:fashion"
+  ]
+ },
+ {
+  "q": "Has he worked with SQL Server?",
+  "expect": [
+   "project:etl",
+   "project:finance",
+   "skill:data"
+  ]
+ },
+ {
+  "q": "Has he done customer churn analysis?",
+  "expect": [
+   "project:churn"
+  ]
+ },
+ {
+  "q": "Has he worked at a startup?",
+  "expect": [
+   "role:wave"
+  ]
+ },
+ {
+  "q": "Does he know frontend development or Next.js?",
+  "expect": [
+   "role:wave",
+   "project:waveportal",
+   "skill:languages"
+  ]
+ },
+ {
+  "q": "Is he comfortable presenting to executives?",
+  "expect": [
+   "life:stage",
+   "role:ems",
+   "role:ta",
+   "story:feedback"
+  ]
+ },
+ {
+  "q": "What awards or competitions has he won?",
+  "expect": [
+   "edu:ms",
+   "life:college",
+   "project:aga"
+  ]
+ },
+ {
+  "q": "Has he done root cause analysis for outages?",
+  "expect": [
+   "project:incident",
+   "role:jio"
+  ]
+ }
+]

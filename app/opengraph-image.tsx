@@ -17,8 +17,8 @@ export default async function OG() {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 700 }}>
           <div style={{ fontSize: 26, color: "#ff4a1c", fontFamily: "JetBrains Mono" }}>yashmahajan.com</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 92, fontWeight: 800, fontFamily: "Fraunces", color: "#0f1115", lineHeight: 0.95 }}>HI, I&apos;M YASH</div>
-            <div style={{ fontSize: 34, color: "#0f1115", marginTop: 22 }}>Business first. AI that ships.</div>
+            <div style={{ fontSize: 84, fontWeight: 800, fontFamily: "Fraunces", color: "#0f1115", lineHeight: 0.95, display: "flex" }}>I DEPLOY&nbsp;<span style={{ color: "#ff4a1c" }}>AGENTS.</span></div>
+            <div style={{ fontSize: 34, color: "#0f1115", marginTop: 22 }}>I&apos;m Yash Mahajan. Business first, AI that ships.</div>
             <div style={{ fontSize: 26, color: "#5b6270", marginTop: 12 }}>AI Forward Deployed Engineer · Business Analyst · AI Innovation &amp; Automation</div>
           </div>
           <div style={{ display: "flex", fontSize: 24, color: "#ffffff", background: "#0f1115", borderRadius: 14, padding: "12px 20px", alignSelf: "flex-start" }}>Don&apos;t read my resume. Query it.</div>

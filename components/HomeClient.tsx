@@ -3,14 +3,62 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SITE, PROJECTS } from "@/data/site";
 import { route, retrieve, INTRO, PRESETS, type Chunk, type Retriever } from "@/lib/agent";
+import kbData from "@/data/kb.json";
+import evalData from "@/data/eval.json";
+
+// id → {title, href} for rendering citations from the live agent
+const DOC = new Map((kbData as { chunks: { id: string; title: string; href: string }[] }).chunks.map((c) => [c.id, c]));
+const EVAL = evalData as { status: string; n?: number; topK?: number; hits?: { hybrid: number; bm25: number; vector: number }; embedModel?: string };
+const SAMPLE_JD = `Forward Deployed Engineer, AI (sample posting)
+You will embed with customer teams to understand their workflows, then design and ship LLM-powered agents and automations that solve real problems.
+Requirements:
+- Strong Python and SQL
+- Experience building with LLMs: RAG, tool calling, agent frameworks such as LangGraph or LangChain
+- Comfortable talking to non-technical stakeholders and translating business needs into technical solutions
+- Experience deploying on a cloud platform (Azure, GCP or AWS) and with Docker
+- Can run workshops and train users on new tools
+- Nice to have: Kubernetes, TypeScript, experience in healthcare or finance`;
+type JDRow = { requirement: string; match: string; evidence: string };
+type Live = { kind: "text"; text: string; followups: string[]; ok?: boolean; bad: string[]; cites?: number; streaming: boolean }
+  | { kind: "jd"; headline: string; rows: JDRow[]; followups: string[]; ok: boolean; bad: string[]; cites: number }
+  | { kind: "msg"; text: string };
+
+// [[id]] citations → links, unverified figures underlined
+function Rich({ text, bad = [] }: { text: string; bad?: string[] }) {
+  const cite = (id: string, key: string) => {
+    const d = DOC.get(id.toLowerCase());
+    if (!d) return null;
+    return /^https?:/.test(d.href)
+      ? <a key={key} className="cite" href={d.href} target="_blank" rel="noopener noreferrer">{d.title} ↗</a>
+      : <Link key={key} className="cite" href={d.href}>{d.title}</Link>;
+  };
+  const marks = (t: string, key: string) => {
+    if (!bad.length) return [t];
+    const re = new RegExp("(" + bad.map((b) => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "g");
+    return t.split(re).map((p, i) => (bad.includes(p) ? <span key={key + i} className="uv" title="Not found in the sources">{p}</span> : p));
+  };
+  const inline = (line: string, k: string) => line.replace(/\[\[[^\]]*$/, "").split(/(\[\[[a-z]+:[a-z0-9-]+\]\])/i)
+    .map((seg, i) => (/^\[\[/.test(seg) ? cite(seg.slice(2, -2), k + "c" + i) : <span key={k + "t" + i}>{marks(seg, k + "t" + i)}</span>));
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const out: React.ReactNode[] = [];
+  let ul: React.ReactNode[] = [];
+  const flush = () => { if (ul.length) { out.push(<ul key={"u" + out.length}>{ul}</ul>); ul = []; } };
+  lines.forEach((l, i) => {
+    if (/^[-•]\s/.test(l)) ul.push(<li key={i}>{inline(l.replace(/^[-•]\s/, ""), "l" + i)}</li>);
+    else { flush(); out.push(<p key={i}>{inline(l, "p" + i)}</p>); }
+  });
+  flush();
+  return <>{out}</>;
+}
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const BUB0 = "Hey! Ask me anything 👇";
 const LINES = [BUB0, "Fun fact: my finance agent passed 19/19 routing tests", "I map the workflow first, then build the AI 🛠️", "Real Madrid till I die ⚽", "Try asking: what does he do for fun?", "Yes, I play keyboard too 🎹"];
 const RET: Retriever[] = ["projects", "experience", "skills", "life"];
+const DEPLOY = ["AGENTS", "AUTOMATIONS", "DASHBOARDS", "FIXES"];
 const NODES = [
-  { id: "q", l: "Query", s: "input" }, { id: "router", l: "Router", s: "intent" }, { id: "projects", l: "Projects", s: "retriever" },
-  { id: "experience", l: "Experience", s: "retriever" }, { id: "skills", l: "Skills", s: "retriever" }, { id: "life", l: "Life", s: "retriever" },
+  { id: "q", l: "Query", s: "input" }, { id: "router", l: "Router", s: "LLM plans" }, { id: "projects", l: "Projects", s: "hybrid RAG" },
+  { id: "experience", l: "Experience", s: "hybrid RAG" }, { id: "skills", l: "Profile", s: "hybrid RAG" }, { id: "life", l: "Life", s: "hybrid RAG" },
   { id: "val", l: "Validator", s: "grounding" }, { id: "ans", l: "Answer", s: "output" },
 ];
 const EDGES: [string, string][] = [["q", "router"], ...RET.map((k) => ["router", k] as [string, string]), ...RET.map((k) => [k, "val"] as [string, string]), ["val", "ans"]];
@@ -25,6 +73,11 @@ export default function HomeClient() {
   const [ready, setReady] = useState(false);
   const [bubble, setBubble] = useState<{ text: string; thinking?: boolean }>({ text: BUB0 });
   const lineIdx = useRef(0);
+  const [word, setWord] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setWord((w) => (w + 1) % DEPLOY.length), 2200);
+    return () => clearInterval(t);
+  }, []);
   const bubTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
@@ -72,6 +125,11 @@ export default function HomeClient() {
   const [lat, setLat] = useState("");
   const [answer, setAnswer] = useState<Answer>(null);
   const [thinking, setThinking] = useState(false);
+  const [live, setLive] = useState<Live | null>(null);
+  const [phase, setPhase] = useState("");
+  const [mode, setMode] = useState<"ask" | "jd">("ask");
+  const [jdText, setJdText] = useState("");
+  const history = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
 
   const draw = useCallback(() => {
     const fig = figRef.current, svg = svgRef.current;
@@ -113,7 +171,7 @@ export default function HomeClient() {
   }, [draw]);
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [log]);
 
-  const run = async (raw: string) => {
+  const runLegacy = async (raw: string) => {
     const query = raw.trim();
     if (!query || busy.current) return;
     busy.current = true;
@@ -129,7 +187,7 @@ export default function HomeClient() {
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const light = async (ids: string[], ms: number) => { ids.forEach((i) => st.on.add(i)); draw(); await sleep(ms); ids.forEach((i) => { st.on.delete(i); st.done.add(i); }); draw(); };
     setRunId("run_" + Math.random().toString(36).slice(2, 8));
-    setLat(""); setAnswer(null);
+    setLat(""); setAnswer(null); setLive(null);
     push(`<span class="k">query</span> "${esc(query)}"`);
     await light(["q", "q>router"], 450);
     const r = route(query);
@@ -161,12 +219,113 @@ export default function HomeClient() {
     busy.current = false;
   };
 
+  // ---------- live agent (OpenAI tool calling + pgvector hybrid search, via /api/agent) ----------
+  const run = async (raw: string, jd = false) => {
+    const query = raw.trim();
+    if (!query || busy.current) return;
+    if (jd && query.length < 40) return;
+    busy.current = true;
+    setThinking(true); setPhase("planning"); say("", true);
+    document.getElementById("ym")?.classList.add("think");
+    document.getElementById("ask-sec")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    const st = stRef.current;
+    st.on.clear(); st.done.clear(); draw();
+    const t0 = performance.now(), lines: string[] = [];
+    const push = (h: string) => { lines.push(`<span class="t">${((performance.now() - t0) / 1000).toFixed(2)}s</span> ${h}`); setLog([...lines]); };
+    const on = (...ids: string[]) => { ids.forEach((i) => st.on.add(i)); draw(); };
+    const done = (...ids: string[]) => { ids.forEach((i) => { st.on.delete(i); st.done.add(i); }); draw(); };
+    const finish = (msg = "Done! Answer is below ↓") => {
+      setLat(((performance.now() - t0) / 1000).toFixed(2) + "s");
+      document.getElementById("ym")?.classList.remove("think");
+      setThinking(false); setPhase("");
+      say(msg); bubTimer.current = setTimeout(() => setBubble({ text: BUB0 }), 5000);
+      busy.current = false;
+    };
+    setRunId("run_" + Math.random().toString(36).slice(2, 8));
+    setLat(""); setAnswer(null); setLive(null);
+    push(jd ? `<span class="k">job post</span> ${esc(query.slice(0, 90))}${query.length > 90 ? "…" : ""} <span class="t">(${query.length} chars)</span>` : `<span class="k">query</span> "${esc(query)}"`);
+    done("q"); on("q>router", "router");
+    push('<span class="k">router</span> the LLM is planning which tools to call…');
+    let res: Response | null = null;
+    try {
+      res = await fetch("/api/agent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: query, jd, history: jd ? [] : history.current }) });
+    } catch { res = null; }
+    if (!res || res.status === 503 || !res.body) {
+      busy.current = false; setThinking(false); setPhase("");
+      if (jd) { setLive({ kind: "msg", text: "Job matching needs the live agent, which isn't available right now. Try asking a question instead." }); finish("Try Ask mode!"); return; }
+      push('<span class="k">fallback</span> live agent unavailable → using the built-in agent');
+      return runLegacy(query);
+    }
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      push(`<span class="k">error</span> ${esc(j.message || "request refused")}`);
+      setLive({ kind: "msg", text: j.message || "The agent couldn't take that question. Try again in a minute." });
+      st.on.clear(); draw(); finish("Give me a sec…"); return;
+    }
+    const used = new Set<string>();
+    let started = false, final: Live | null = null, rawText = "";
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    const handle = (e: Record<string, any>) => {
+      if (e.t === "tool") {
+        used.add(e.node); done("q>router"); on("router>" + e.node, e.node);
+        const r = (e.results || []) as { id: string; why: string }[];
+        push(`<span class="k">tool</span> ${esc(e.name)}(<b>"${esc(String(e.query).slice(0, 60))}"</b>) → <span class="t">${esc(e.mode)}</span> · ${r.length ? r.map((x) => `${esc(x.id)}${x.why ? ` <span class="t">(${esc(x.why)})</span>` : ""}`).join(", ") : "no match"}`);
+        setTimeout(() => done("router>" + e.node, e.node), 500);
+      } else if (e.t === "model") {
+        push(`<span class="k">model</span> ${e.calls} tool call${e.calls === 1 ? "" : "s"} done → ${jd ? "matching requirements" : "writing answer"}`);
+      } else if (e.t === "text") {
+        if (!started) { started = true; done("router"); used.forEach((k) => on(k + ">val")); on("val"); setPhase("writing"); }
+        rawText = e.text;
+        const [body] = String(e.text).split(/\n?\s*FOLLOW[A-Z]*:?/i);
+        setLive({ kind: "text", text: body, followups: [], bad: [], streaming: true });
+      } else if (e.t === "validate") {
+        if (!started) { started = true; done("router"); used.forEach((k) => on(k + ">val")); on("val"); }
+        push(`<span class="k">validator</span> ${e.nums} figure${e.nums === 1 ? "" : "s"} · ${e.cites} citation${e.cites === 1 ? "" : "s"} checked against ${e.docs} retrieved docs${e.after ? " (after repair)" : ""}`);
+        if (e.bad?.length) push(`<span class="k">validator</span> <span style="color:#b07a00">⚠ not found in sources: ${e.bad.map(esc).join(", ")}</span>`);
+        if (e.badC?.length) push(`<span class="k">validator</span> <span style="color:#b07a00">⚠ cited but never retrieved: ${e.badC.map(esc).join(", ")}</span>`);
+        if (!e.bad?.length && !e.badC?.length && e.calls) push('<span class="k">validator</span> <span class="ok">✓ every figure and citation is grounded</span>');
+      } else if (e.t === "repair") {
+        setPhase("self-correcting");
+        push(`<span class="k">validator</span> <span style="color:#b07a00">⚠ flagged ${e.flagged.map(esc).join(", ")} → sending back to the model to fix</span>`);
+      } else if (e.t === "final") {
+        final = e.jd
+          ? { kind: "jd", headline: e.jd.headline, rows: e.jd.rows, followups: e.jd.followups || [], ok: e.ok, bad: e.bad || [], cites: e.cites }
+          : { kind: "text", text: e.text, followups: e.followups || [], ok: e.ok, bad: e.bad || [], cites: e.cites, streaming: false };
+        setLive(final);
+      } else if (e.t === "error") {
+        push(`<span class="k">error</span> ${e.code === "busy" ? "the model is busy" : "run failed"}`);
+        setLive({ kind: "msg", text: e.code === "busy" ? "The AI is busy right now. Try again in a minute." : "Something went wrong on this run. Try again." });
+      }
+    };
+    try {
+      for (;;) {
+        const { done: end, value } = await reader.read();
+        if (end) break;
+        buf += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, nl); buf = buf.slice(nl + 1); if (line.trim()) handle(JSON.parse(line)); }
+      }
+    } catch { push('<span class="k">error</span> connection dropped'); }
+    st.on.clear(); used.forEach((k) => st.done.add(k + ">val")); done("val", "val>ans", "ans");
+    if (final) {
+      push(`<span class="ok">done</span>`);
+      if (!jd && (final as Live).kind === "text") history.current = [...history.current, { role: "user" as const, content: query }, { role: "assistant" as const, content: rawText }].slice(-4);
+    }
+    finish();
+  };
+
   return (
     <main>
       <header className="hero" id="top">
         <div className="hi" ref={hiRef} onPointerMove={onMove} onPointerLeave={onLeave}>
-          <h1 className="big" aria-label="Hi, I'm Yash">HI, I&apos;M YASH</h1>
-          <p className="side l"><b>Business first. AI that ships.</b>{SITE.roles.join(" · ")}</p>
+          <h1 className="big" aria-label={"I deploy " + DEPLOY.map((w) => w.toLowerCase()).join(", ")}>
+            <span aria-hidden="true">I DEPLOY </span>
+            <span className="rot" aria-hidden="true">
+              {DEPLOY.map((w, i) => <span key={w} className={i === word ? "on" : i === (word + DEPLOY.length - 1) % DEPLOY.length ? "off" : ""}>{w}.</span>)}
+            </span>
+          </h1>
+          <p className="side l"><b>I&apos;m Yash Mahajan.</b>{SITE.roles.join(" · ")}</p>
           <p className="side r"><b>M.S. Information Systems &amp; AI</b>University of Maryland, graduating December 2026</p>
           <div className={"av" + (ready ? " ready" : "")} id="av">
             <div className="bubble" id="bub">
@@ -188,15 +347,48 @@ export default function HomeClient() {
         <div className="console">
           <h2>Don&apos;t read my resume. Query it.</h2>
           <p className="lede">
-            I sit between the business and the AI. I talk to the people doing the work, map how it really runs, then build the agent or automation that fixes it, and train the team to use it. Below is a small agent over my real work. Ask it anything and watch it route, retrieve and fact-check before it answers.
+            I sit between the business and the AI. I talk to the people doing the work, map how it really runs, then build the agent or automation that fixes it, and train the team to use it. Below is a real AI agent over my real work. Ask it anything, or paste a job description, and watch it plan, call its tools and fact-check every answer before it reaches you.
           </p>
-          <form className="ask" id="ask" onSubmit={(e) => { e.preventDefault(); run(q); }}>
-            <input id="q" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. is he a fit for an AI Forward Deployed Engineer role?" aria-label="Ask a question" />
-            <button>Run</button>
-          </form>
-          <div className="chips" id="chips">
-            {PRESETS.map((p) => <button key={p} className="chip" type="button" onClick={() => { setQ(p); run(p); }}>{p}</button>)}
+          <div className="modes" role="tablist" aria-label="Agent mode">
+            <button type="button" role="tab" aria-selected={mode === "ask"} onClick={() => setMode("ask")}>Ask a question</button>
+            <button type="button" role="tab" aria-selected={mode === "jd"} onClick={() => setMode("jd")}>Match a job <span className="new">new</span></button>
           </div>
+          {mode === "ask" ? (
+            <>
+              <form className="ask" id="ask" onSubmit={(e) => { e.preventDefault(); run(q); }}>
+                <input id="q" autoComplete="off" maxLength={500} value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. is he a fit for an AI Forward Deployed Engineer role?" aria-label="Ask a question" />
+                <button disabled={thinking}>Run</button>
+              </form>
+              <div className="chips" id="chips">
+                {PRESETS.map((p) => <button key={p} className="chip" type="button" onClick={() => { setQ(p); run(p); }}>{p}</button>)}
+              </div>
+            </>
+          ) : (
+            <form className="jdform" onSubmit={(e) => { e.preventDefault(); run(jdText, true); }}>
+              <textarea rows={6} maxLength={8000} value={jdText} onChange={(e) => setJdText(e.target.value)} placeholder="Paste a job description here. The agent pulls out the key requirements and matches each one to evidence from Yash's work, gaps included." aria-label="Job description" />
+              <div className="jdrow">
+                <button type="button" className="chip" onClick={() => setJdText(SAMPLE_JD)}>Try a sample FDE job</button>
+                <button className="jdgo" disabled={thinking || jdText.trim().length < 40}>Match me →</button>
+              </div>
+            </form>
+          )}
+          <details className="how">
+            <summary>How this agent works</summary>
+            <ol>
+              <li><b>Knowledge base.</b> One master document about Yash, split into {DOC.size} chunks across four areas: projects, experience, profile and life, stored in Postgres with pgvector.</li>
+              <li><b>Hybrid retrieval.</b> Each tool scores chunks two ways, BM25 keywords and OpenAI embeddings in pgvector, then fuses the rankings with reciprocal rank fusion.</li>
+              <li><b>Agent.</b> An LLM decides which tools to call and with what search, then answers only from what they return, citing each source.</li>
+              <li><b>Validator.</b> Code, not the model, checks every figure and citation against the retrieved chunks. If something fails, the model gets one chance to fix it.</li>
+            </ol>
+            {EVAL.status === "ok" && EVAL.hits && EVAL.n ? (
+              <div className="evalbar" aria-label="Retrieval eval results">
+                <span>Retrieval eval · {EVAL.n} recruiter questions · right source in top {EVAL.topK}</span>
+                {([["Hybrid", EVAL.hits.hybrid], ["Keywords only", EVAL.hits.bm25], ["Vectors only", EVAL.hits.vector]] as [string, number][]).map(([l, h], i) => (
+                  <div className={"er" + (i ? "" : " best")} key={l}><b>{l}</b><i style={{ ["--w" as string]: `${(100 * h) / EVAL.n!}%` }} /><em>{h}/{EVAL.n}</em></div>
+                ))}
+              </div>
+            ) : null}
+          </details>
           <Link className="skip" href="/projects">In a hurry? Jump straight to the projects →</Link>{" "}
           <a className="skip" href={SITE.resume} style={{ marginLeft: 14 }}>or grab the resume ↓</a>
         </div>
@@ -217,10 +409,27 @@ export default function HomeClient() {
             <div className="ahead">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="mini" src="/avatar-head.webp" alt="" />
-              <span>Yash&apos;s agent · {thinking ? <>thinking <span className="dots"><i /><i /><i /></span></> : answer ? "answered" : "ready"}</span>
+              <span>Yash&apos;s agent · {thinking ? <>{phase || "thinking"} <span className="dots"><i /><i /><i /></span></> : answer || live ? "answered" : "ready"}</span>
+              {live && live.kind !== "msg" && !thinking && live.ok !== undefined && (live.ok
+                ? (live.cites ? <span className="vbadge ok">✓ verified · {live.cites} source{live.cites === 1 ? "" : "s"}</span> : null)
+                : <span className="vbadge warn">⚠ check flagged items</span>)}
             </div>
             <div aria-live="polite">
-              {!answer && <p style={{ color: "var(--mute)", margin: 0 }}>The answer shows up here, with every claim linked to its source.</p>}
+              {!answer && !live && <p style={{ color: "var(--mute)", margin: 0 }}>The answer shows up here, with every claim linked to its source.</p>}
+              {live?.kind === "msg" && <p><b>{live.text}</b></p>}
+              {live?.kind === "text" && <div className={"atext" + (live.streaming ? " cursor-blink" : "")}><Rich text={live.text} bad={live.bad} /></div>}
+              {live?.kind === "jd" && (live.rows.length ? (
+                <>
+                  <p className="mhead"><Rich text={live.headline} bad={live.bad} /></p>
+                  <table className="mtab">
+                    <thead><tr><th>Requirement</th><th>Match</th><th>Evidence</th></tr></thead>
+                    <tbody>{live.rows.map((r, i) => <tr key={i}><td>{r.requirement}</td><td><span className={"pillm " + r.match}>{r.match}</span></td><td><Rich text={r.evidence} bad={live.bad} /></td></tr>)}</tbody>
+                  </table>
+                </>
+              ) : <p><b>I couldn&apos;t build a match report from that.</b> Try pasting the full job description.</p>)}
+              {live && live.kind !== "msg" && !thinking && live.followups.length > 0 && (
+                <div className="fus"><small>ask next →</small>{live.followups.map((f) => <button key={f} type="button" className="chip" onClick={() => { setMode("ask"); setQ(f); run(f); }}>{f}</button>)}</div>
+              )}
               {answer && "refused" in answer && (<><p><b>I couldn&apos;t ground that in Yash&apos;s work, so I won&apos;t make something up.</b></p><p style={{ color: "var(--mute)" }}>Try asking about automation, business analysis, Microsoft, or what he does for fun.</p></>)}
               {answer && "hits" in answer && (
                 <>
@@ -237,7 +446,7 @@ export default function HomeClient() {
             <Link href="/about"><b>Human in the loop</b><span>Football, keys, the gym, the stage, and a lion</span><i>→</i></Link>
             <Link href="/contact"><b>Contact</b><span>Graduating Dec 2026 and ready to talk</span><i>→</i></Link>
           </div>
-          <p className="note">How this works: routing, retrieval and validation run in your browser over a knowledge base of Yash&apos;s real work. No LLM call, so nothing is made up.</p>
+          <p className="note">An LLM answers with tool calling over Yash&apos;s own knowledge base, and code checks every figure and citation before an answer is shown.</p>
         </div>
       </section>
     </main>
