@@ -97,7 +97,13 @@ export async function chat(messages: Msg[], toolChoice: "required" | "auto" | "n
     method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${KEY}` },
     body: JSON.stringify({ model: MODEL, messages, tools: TOOL_SPEC, tool_choice: toolChoice, parallel_tool_calls: true, temperature: 0.2, max_tokens: 900, stream: true }),
   });
-  if (!r.ok || !r.body) throw Object.assign(new Error(`chat ${r.status}`), { status: r.status });
+  if (!r.ok || !r.body) {
+    // surface OpenAI's own error code/message (never contains the key) so the trace shows why
+    let detail = "";
+    try { const j = await r.json(); detail = [j?.error?.code, j?.error?.message].filter(Boolean).join(": "); } catch { /* not JSON */ }
+    console.error("openai chat failed", r.status, detail);
+    throw Object.assign(new Error(`chat ${r.status}`), { status: r.status, detail: detail.replace(/sk-[A-Za-z0-9_-]+/g, "sk-…").slice(0, 200) });
+  }
   const reader = r.body.getReader(), dec = new TextDecoder();
   let buf = "", content = "";
   const calls: ToolCall[] = [];

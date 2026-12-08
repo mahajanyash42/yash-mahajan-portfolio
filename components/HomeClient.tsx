@@ -294,7 +294,7 @@ export default function HomeClient() {
           : { kind: "text", text: e.text, followups: e.followups || [], ok: e.ok, bad: e.bad || [], cites: e.cites, streaming: false };
         setLive(final);
       } else if (e.t === "error") {
-        push(`<span class="k">error</span> ${e.code === "busy" ? "the model is busy" : "run failed"}`);
+        push(`<span class="k">error</span> ${e.code === "busy" ? "the model is busy" : "run failed"}${e.status ? ` · OpenAI ${e.status}` : ""}${e.detail ? ` · ${esc(String(e.detail))}` : ""}`);
         setLive({ kind: "msg", text: e.code === "busy" ? "The AI is busy right now. Try again in a minute." : "Something went wrong on this run. Try again." });
       }
     };

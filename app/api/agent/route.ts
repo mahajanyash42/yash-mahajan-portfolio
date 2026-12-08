@@ -75,7 +75,8 @@ export async function POST(req: Request) {
         else { const [answer, followups] = splitFollowups(text); send({ t: "final", text: answer, followups, ok, bad: v.bad, cites: v.cites.length, calls }); }
       } catch (e) {
         console.error("agent run failed:", e);
-        send({ t: "error", code: (e as { status?: number }).status === 429 ? "busy" : "failed" });
+        const err = e as { status?: number; detail?: string; message?: string };
+        send({ t: "error", code: err.status === 429 ? "busy" : "failed", status: err.status || 0, detail: err.detail || err.message || "" });
       }
       ctl.close();
     },
