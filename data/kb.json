@@ -1,0 +1,390 @@
+{
+ "source": "Yash Mahajan — Master Knowledge Base (Claude Doc), rev 42, 2026-12-08",
+ "chunks": [
+  {
+   "id": "profile:summary",
+   "k": "profile",
+   "title": "Profile",
+   "href": "/contact",
+   "text": "Yash Mahajan is a business-first AI and data builder targeting AI Forward Deployed Engineer, Business Analyst, AI Innovation & Automation, and data roles (Data Analyst, Data Scientist, Data Engineer, Business Intelligence Engineer), available full-time from January 2027. Pitch: Yash talks to the people doing the work, maps how it really runs, then builds the AI agent or automation that fixes it and trains the team to use it. He has done this at a nonprofit (Compass Pro Bono), a voice AI startup (Wave Automate) and with Microsoft on an Azure practicum. Degree: M.S. Information Systems & AI, University of Maryland Smith School, graduating December 2026. Email: yashmahajan.jobs@gmail.com. LinkedIn: linkedin.com/in/yashhmahajan. GitHub: github.com/mahajanyash42. Portfolio: yashmahajan.com. Tableau Public: yash.mahajan7588. YouTube: @yashmahajan9730."
+  },
+  {
+   "id": "profile:logistics",
+   "k": "profile",
+   "title": "Location, relocation & work authorization",
+   "href": "/contact",
+   "text": "Location: College Park, Maryland. In the San Francisco Bay Area (Dublin, California) from December 15, 2026 to early March 2027. Available full-time from January 2027. Relocation: open to relocating anywhere, especially in the United States. Top choices: California, Washington DC, New York City, Seattle, Miami, Boston, Chicago and Texas. Work arrangement: open to remote, hybrid and on-site roles. Work authorization: on an F-1 visa with a STEM-designated degree, so eligible to work on OPT for 1 year plus a 2-year STEM OPT extension. Will need H-1B sponsorship after that."
+  },
+  {
+   "id": "profile:data-roles",
+   "k": "profile",
+   "title": "Evidence for data roles",
+   "href": "/projects",
+   "text": "Evidence for data roles (Data Analyst, Data Scientist, Data Engineer, BI Engineer). Machine learning: Medical Insurance Charges Prediction (random forest tuned to R² 0.874, served in Streamlit). Statistics and experiments: Star Digital A/B test in R (chi-squared, Fisher exact, logistic regression with interaction terms). Model evaluation: SupplyGraph benchmark (90% hybrid vs 65% graph-only vs 40% vector-only) and the Finance RAG eval harness (19/19 routing, 5/5 validator tests). SQL and analytics: 500+ call records analyzed with SQL on GCP at Wave Automate; three Tableau dashboards over 10 years of store data for North Peak Coffee; churn, order, Netflix and Ghibli analyses on GitHub. Data engineering: ETL into SQL Server; pipelines across six tools at Compass Pro Bono; Postgres, SQL Server, Neo4j, ChromaDB and MongoDB Atlas across projects. Coursework: Machine Learning, Data Mining and BI, Big Data Analytics, AI and Data Science I and II (B.E.); A/B testing & causal inference (M.S.)."
+  },
+  {
+   "id": "skill:fde",
+   "k": "profile",
+   "title": "Forward deployed skills",
+   "href": "/projects",
+   "text": "Forward deployed skills: Stakeholder interviews, workflow mapping, requirements, hands-on builds, workshops, team training for AI adoption. Where he used them: Compass Pro Bono, Microsoft practicum, UMD TA."
+  },
+  {
+   "id": "skill:analytics",
+   "k": "profile",
+   "title": "Business analysis & analytics skills",
+   "href": "/projects",
+   "text": "Business analysis & analytics skills: Requirements, process mapping, SQL, Tableau, Power BI, KPI dashboards, A/B testing, R. Where he used them: North Peak Coffee, Star Digital, Client Analytics Portal, AGA Datathon."
+  },
+  {
+   "id": "skill:agents",
+   "k": "profile",
+   "title": "Agents & LLMs skills",
+   "href": "/projects",
+   "text": "Agents & LLMs skills: LangGraph, LangChain, RAG, Graph-RAG, tool calling, structured outputs, evals, Azure OpenAI, OpenAI, Google ADK. Where he used them: Finance RAG, SupplyGraph, Incident Intel, AI Shopping Agent, Compass FAQ Bot."
+  },
+  {
+   "id": "skill:data",
+   "k": "profile",
+   "title": "Data skills",
+   "href": "/projects",
+   "text": "Data skills: SQL Server, PostgreSQL, Neo4j, ChromaDB, MongoDB Atlas, BigQuery, Pandas, NumPy. Where he used them: Finance RAG, SupplyGraph, Incident Intel, Wave Automate."
+  },
+  {
+   "id": "skill:cloud",
+   "k": "profile",
+   "title": "Cloud & DevOps skills",
+   "href": "/projects",
+   "text": "Cloud & DevOps skills: Azure, Google Cloud, Docker, Linux, Vercel, Render. Where he used them: Microsoft practicum, Jio Platforms, SupplyGraph."
+  },
+  {
+   "id": "skill:automation",
+   "k": "profile",
+   "title": "Automation skills",
+   "href": "/projects",
+   "text": "Automation skills: n8n, Zapier, Copilot Studio. Where he used them: Grant Opportunity Digest, FoodBridge AI, AGA Datathon."
+  },
+  {
+   "id": "skill:languages",
+   "k": "profile",
+   "title": "Languages & frameworks",
+   "href": "/projects",
+   "text": "Languages & frameworks: Python, SQL, R, TypeScript, Next.js, FastAPI, Streamlit. Where he used them: Across projects; Next.js at Wave Automate."
+  },
+  {
+   "id": "work:approach",
+   "k": "profile",
+   "title": "How Yash works",
+   "href": "/about",
+   "text": "Yash starts with the people and the workflow, builds the smallest thing that works, checks it against real data, then trains the team to use it. His approach: 1. Talk to the people doing the work and map how it really runs. 2. Write down the requirements and what success looks like in numbers: time saved, cost, accuracy. 3. Build the agent or automation, with humans approving anything critical. 4. Test it against real examples and fix what breaks. 5. Run workshops so the team actually adopts it."
+  },
+  {
+   "id": "story:compass-mapping",
+   "k": "profile",
+   "title": "Story: mapping before building (Compass Pro Bono)",
+   "href": "/projects/grant-opportunity-digest",
+   "text": "Before building any AI tool, Yash interviewed staff in person to map their workflows. That led to the grant pipeline, the FAQ bot, a grant-pitch assistant and a task automation, followed by workshops teaching the team to use them."
+  },
+  {
+   "id": "story:wave-prompt",
+   "k": "profile",
+   "title": "Story: catching a bad prompt (Wave Automate)",
+   "href": "/projects/client-analytics-portal",
+   "text": "His first GPT-4.1 post-call extraction prompt flagged too many calls as needing a callback. He caught it by reading transcripts side by side with the extracted fields. He fixed it with clearer field definitions and a tighter output format, then retested on the same transcripts."
+  },
+  {
+   "id": "story:northpeak-number",
+   "k": "profile",
+   "title": "Story: questioning a number (North Peak Coffee)",
+   "href": "/projects/north-peak-coffee",
+   "text": "A dashboard showed Urban stores growing +40.6% while individual stores were declining. Yash questioned the figure, traced it to a filter and fixed it."
+  },
+  {
+   "id": "story:ems-humans",
+   "k": "profile",
+   "title": "Story: keeping humans in control (EMS Command)",
+   "href": "/projects/ems-command",
+   "text": "In a healthcare setting, AI output never counts until a person reviews it. Unknown values stay unknown instead of being guessed, and hospital scoring is deterministic with a written rationale."
+  },
+  {
+   "id": "story:supplygraph-measure",
+   "k": "profile",
+   "title": "Story: measuring instead of assuming (SupplyGraph)",
+   "href": "/projects/supplygraph",
+   "text": "Yash benchmarked three approaches: the hybrid agent hit 90% accuracy, versus 65% graph-only and 40% vector-only. He also found and fixed a reproducible failure in a third-party Cypher validator."
+  },
+  {
+   "id": "story:finance-grounding",
+   "k": "profile",
+   "title": "Story: grounding numbers (Agentic RAG for Financial Intelligence)",
+   "href": "/projects/agentic-rag-finance",
+   "text": "Plain RAG can pull the wrong financial figure, so he routed numeric questions to SQL and added a validator that checks every figure. It caught 5 out of 5 validator stress tests."
+  },
+  {
+   "id": "story:feedback",
+   "k": "profile",
+   "title": "Story: acting on stakeholder feedback (Microsoft practicum)",
+   "href": "/experience#ems",
+   "text": "The Microsoft sponsors asked the team to prove value through time saved, cost, accuracy and efficiency, and to stick to business needs in the final presentation. Yash rewrote his part of the talk around what it means for EMTs and patient safety, with minimal technical detail."
+  },
+  {
+   "id": "story:hardest",
+   "k": "profile",
+   "title": "Story: hardest technical problem (EMS Command)",
+   "href": "/projects/ems-command",
+   "text": "An EMT can correct a transcript after a hospital has already been approved. Redoing everything automatically would throw away the EMT's decisions, and keeping the old approval could send a patient somewhere based on wrong information. The fix: a correction marks earlier approvals as out of date without deleting them, the system pauses until the EMT approves again, and every change is recorded. The system is covered by over 300 automated tests on synthetic data."
+  },
+  {
+   "id": "work:next",
+   "k": "profile",
+   "title": "The team he wants next",
+   "href": "/about",
+   "text": "Yash wants to work close to the people who use the product, ship AI and data tools into real workflows, and measure success in time saved and accuracy. He is open to startups and established companies, and plans to meet founders in the San Francisco Bay Area this winter."
+  },
+  {
+   "id": "work:learning",
+   "k": "profile",
+   "title": "What he is learning now",
+   "href": "/about",
+   "text": "What he is learning now: CI/CD and cloud deployment for end-to-end ML projects, newer agent frameworks such as CrewAI and Agno, and coding interview practice with NeetCode."
+  },
+  {
+   "id": "role:ta",
+   "k": "experience",
+   "title": "Teaching Assistant, University of Maryland",
+   "href": "/experience#ta",
+   "text": "Teaching Assistant, University of Maryland (Jan 2026 to present). Graduate TA for three professors at the Smith School, each with a different role. Overall: ran 6–8 workshops and guest lectures and supported 54 students. Tools: Python, LangGraph, LangChain, RAG. Workshops (Dr. Zainab Karake, Building AI Agents): Yash ran hands-on workshops and guest lectures, training students to build AI agents. AI research and course materials (Professor Bharti Motwani): built research projects with LangChain and LangGraph (Agentic RAG for Financial Intelligence, Incident Intel and SupplyGraph); created study materials for an agentic AI course, including 8 LangChain v1 notebooks on tool calling, structured outputs and agent orchestration. Grading and student support (Professor Lauren Rhue, BMGT 207 Ethics of AI, Fall 2026): graded student chatbot builds against a rubric covering functionality, coherence, ethics and guardrails; graded AI-policy essays; helped students with API, guardrail and API-key privacy questions."
+  },
+  {
+   "id": "role:ems",
+   "k": "experience",
+   "title": "UMD × Microsoft Industry Practicum",
+   "href": "/experience#ems",
+   "text": "Software & AI Engineer, UMD × Microsoft Industry Practicum (Jan to Dec 2026). Graduate industry practicum in a five-member consulting team, with weekly calls with the Microsoft sponsor. Turned stakeholder needs into workflows, architecture, data models and a roadmap. Built the EMS Command system on Azure and its frontend with one teammate. Pipeline: voice intake, Azure AI Speech transcription, Azure OpenAI extraction, human review before any AI output counts. Wrote the Dockerfiles and shipped container images to Azure Container Registry. Presented to the Microsoft team at their Arlington, VA office in November 2026. This was an unpaid UMD Smith capstone, not employment at Microsoft. Tools: Azure OpenAI, Azure AI Speech, Docker, Azure SQL."
+  },
+  {
+   "id": "role:wave",
+   "k": "experience",
+   "title": "Wave Automate",
+   "href": "/experience#wave",
+   "text": "Software & Data Engineering Intern, Wave Automate (Jun to Aug 2026). Wave Automate is a voice AI startup that runs an AI receptionist for dental practices. Analyzed 500+ synthetic healthcare call records with SQL on GCP for client-facing analytics. Built a client analytics portal: after-hours volume, call duration, patient type and appointment outcomes. Shipped TypeScript features in Next.js and Postgres: white-label branding, a partner dashboard and customer segmentation. Caught a GPT-4.1 extraction prompt flagging too many calls as needing a callback, by reading transcripts side by side with the extracted fields; fixed it with clearer field definitions and a tighter output format, then retested on the same transcripts. Tools: SQL, PostgreSQL, Next.js, GCP, OpenAI."
+  },
+  {
+   "id": "role:compass",
+   "k": "experience",
+   "title": "Compass Pro Bono",
+   "href": "/experience#compass",
+   "text": "AI Innovation Leader, Compass Pro Bono (Jun to Aug 2026). Led the nonprofit's move to AI-native work, in a forward-deployed style. Interviewed staff in person to map their workflows before building anything. Built a grant pipeline across six tools: 10 search strategies and a 14-field scoring framework, run twice a week. Built a RAG FAQ bot used by 10+ staff. Built a Claude-based grant-pitch assistant and a Bliro to Google Tasks automation. Ran workshops teaching the team to use AI tools. Tools: Zapier, OpenAI, Google Sheets, Slack, RAG."
+  },
+  {
+   "id": "role:jio",
+   "k": "experience",
+   "title": "Jio Platforms",
+   "href": "/experience#jio",
+   "text": "Cloud Engineer (DevOps), Jio Platforms (Dec 2023 to Aug 2024). Official title: Assistant Manager. Work: enterprise Linux and cloud infrastructure. Patching and operations across 50+ servers, plus VM migration, resizing and automation. Worked with engineering teams and Red Hat support toward a 99.9% uptime target. Resolved OS, VM and production issues through incident workflows. Chose Jio out of three offers after graduating: Jio Platforms, TCS and LTI."
+  },
+  {
+   "id": "edu:ms",
+   "k": "experience",
+   "title": "M.S. Information Systems & AI, UMD",
+   "href": "/experience#edu",
+   "text": "M.S. Information Systems & AI, Robert H. Smith School of Business, University of Maryland (Fall 2025 to Dec 2026). STEM-designated master's program. Received a $10,000 scholarship. Finalist, UMD Smith Agentic AI Case Competition (November 2025). Top 3, AGA Datathon 2026. Coursework includes A/B testing & causal inference (BUDT 756, in R), data visualization with Tableau (BUDT 705), analytics, databases and AI. The program did not teach LangGraph, LangChain or agent frameworks; Yash learned them through his TA research and internships. GPA: about 3.88 out of 4.0 so far, with one course still to be graded."
+  },
+  {
+   "id": "edu:be",
+   "k": "experience",
+   "title": "B.E. Information Technology, Vidyalankar (VIT)",
+   "href": "/experience#edu",
+   "text": "B.E. Information Technology, Vidyalankar Institute of Technology, University of Mumbai (graduated 2023). NAAC A+ institution. CGPA 9.35 out of 10. Coursework: DBMS, Advanced DBMS, Data Mining and BI, AI and Data Science I and II, Big Data Analytics, Machine Learning, IoT. Campus roles: Athletics Head, Sports Council Advisor, fashion show team lead. Won the Mr. VIT title."
+  },
+  {
+   "id": "project:grants",
+   "k": "projects",
+   "title": "Grant Opportunity Digest",
+   "href": "/projects/grant-opportunity-digest",
+   "text": "Grant Opportunity Digest (automation, Compass Pro Bono, summer 2026). Goal: surface relevant AI grants for a nonprofit without anyone searching by hand. Ten targeted search strategies run automatically twice a week. Each result is scraped and scored by an LLM against a 14-field framework: relevance, deadline, funding fit and recommended action. Results land in Google Sheets, deduplicated, with status tracking. The best picks go to Slack and Gmail. Every grant arrives with a suggested pitch and next step. Stack: Zapier, SerpAPI, Firecrawl, OpenAI, Google Sheets, Slack, Gmail."
+  },
+  {
+   "id": "project:faqbot",
+   "k": "projects",
+   "title": "Compass FAQ Bot",
+   "href": "/projects/compass-faq-bot",
+   "text": "Compass FAQ Bot (AI system, Compass Pro Bono, summer 2026). Goal: staff get answers from internal documents in seconds, with sources. A RAG bot over 10+ internal documents, used by 10+ staff. A retriever finds the relevant passages; the LLM answers only from them and cites them."
+  },
+  {
+   "id": "project:ems",
+   "k": "projects",
+   "title": "EMS Command (Microsoft practicum)",
+   "href": "/projects/ems-command",
+   "text": "EMS Command (AI system, UMD × Microsoft Industry Practicum, 2026). Goal: help EMS crews turn a spoken patient report into structured data and a well-reasoned hospital choice, with humans in control. Voice intake by mic or file upload; Azure AI Speech transcribes; Azure OpenAI extracts structured patient data. A human reviews before any AI output counts, and unknown values stay unknown. Deterministic hospital eligibility and destination scoring with a written rationale. Case history flags affected reports when patient information changes. Built on synthetic data. Presented to the Microsoft team at their Arlington, VA office. The code is private until Microsoft approves its release."
+  },
+  {
+   "id": "project:finance",
+   "k": "projects",
+   "title": "Agentic RAG for Financial Intelligence",
+   "href": "/projects/agentic-rag-finance",
+   "text": "Agentic RAG for Financial Intelligence (AI system, TA research, UMD). Goal: plain RAG can get exact financial figures wrong, so route each question to the source that can answer it. A LangGraph agent over Tesla, Ford and Rivian 10-K filings. A router classifies narrative, numeric, current and cross-document questions. ChromaDB holds 10-K narrative, SQL Server holds exact figures, the SEC EDGAR API covers recent data. A validator checks every generated figure against structured ground truth. An evaluation harness tests routing and validation. Results: 19/19 routing tests passed, 5/5 numeric errors caught. Code: github.com/mahajanyash42/agentic-rag-finance"
+  },
+  {
+   "id": "project:supply",
+   "k": "projects",
+   "title": "SupplyGraph",
+   "href": "/projects/supplygraph",
+   "text": "SupplyGraph (AI system, course project with Dr. Motwani, live). Goal: answer multi-hop supply-chain questions like Event → Facility → Supplier → Component → Product. A router picks graph traversal over Neo4j, semantic retrieval, or both. Text-to-Cypher with schema validation and a self-correcting retry on empty results. Results: 90% accuracy for the hybrid agent, vs 65% graph-only and 40% vector-only. Found and fixed a reproducible third-party Cypher validator failure. Live at supplygraph.yashmahajan.com (backend on Render, frontend on Vercel)."
+  },
+  {
+   "id": "project:incident",
+   "k": "projects",
+   "title": "Incident Intel",
+   "href": "/projects/incident-intel",
+   "text": "Incident Intel (AI system, TA research, UMD). Goal: help engineers find an incident's root cause fast, and only answer when confident. An OCR pipeline reads incident documents and screenshots. MongoDB Atlas Vector Search finds similar past incidents; a LangGraph agent reasons to a root cause. An empirically calibrated confidence threshold gates answers. Code: github.com/mahajanyash42/incident-intel-platform"
+  },
+  {
+   "id": "project:shopping",
+   "k": "projects",
+   "title": "AI Shopping Agent",
+   "href": "/projects/ai-shopping-agent",
+   "text": "AI Shopping Agent (AI system, personal project). A Rufus-style shopping assistant using LLM tool calling. Four tools: products, reviews, cart and orders, in an explicit Think → Act → Observe loop. SQLite storage behind a Streamlit chat interface. Handles multi-constraint product discovery. Built with LangChain and OpenAI. Code: github.com/mahajanyash42/ai-shopping-agent"
+  },
+  {
+   "id": "project:jobtracker",
+   "k": "projects",
+   "title": "Job Application Tracker",
+   "href": "/projects/job-application-tracker",
+   "text": "Job Application Tracker (automation, personal project). Reads job emails through the read-only Gmail API, picking up only new mail. A Google ADK agent with GPT-4o-mini classifies each email. Later emails update the same application instead of duplicating it, with full history. A Streamlit dashboard refreshes on a schedule in the background."
+  },
+  {
+   "id": "project:foodbridge",
+   "k": "projects",
+   "title": "FoodBridge AI",
+   "href": "/projects/foodbridge-ai",
+   "text": "FoodBridge AI (automation, UMD Agentic AI Competition). Matches surplus food to shelters with n8n and an LLM. A person approves each proposed match in Slack before anything happens. Google Sheets logs matches; Gmail handles outbound messages. Code: github.com/mahajanyash42/FoodBridgeAI"
+  },
+  {
+   "id": "project:waveportal",
+   "k": "projects",
+   "title": "Client Analytics Portal",
+   "href": "/projects/client-analytics-portal",
+   "text": "Client Analytics Portal (analytics, Wave Automate, summer 2026). A Next.js portal over Cloud SQL / PostgreSQL for dental practices using a voice AI receptionist. Metrics: after-hours volume, average call duration, patient type and appointment outcomes. Analyzed 500+ synthetic healthcare call records with SQL on GCP."
+  },
+  {
+   "id": "project:northpeak",
+   "k": "projects",
+   "title": "North Peak Coffee",
+   "href": "/projects/north-peak-coffee",
+   "text": "North Peak Coffee (analytics, BUDT 705, UMD). A Tableau story for a coffee chain: growth KPIs, competition and store priorities. Combined 2015–2025 monthly store data with competitor locations, ZIP demographics and economic indicators. Three interactive dashboards. Questioned an Urban +40.6% growth figure that clashed with declining stores, and fixed the filter behind it. Published on Tableau Public."
+  },
+  {
+   "id": "project:aga",
+   "k": "projects",
+   "title": "AGA Datathon 2026",
+   "href": "/projects/aga-datathon",
+   "text": "AGA Datathon 2026 (analytics, team project). Tableau parameters for state and year trigger an n8n workflow. GPT-4o-mini writes a narrative analysis, and the workflow generates an HTML dashboard. The team placed top 3."
+  },
+  {
+   "id": "project:stardigital",
+   "k": "projects",
+   "title": "Star Digital A/B Test",
+   "href": "/projects/star-digital-ab-test",
+   "text": "Star Digital A/B Test (analytics, BUDT 756, UMD). Question: did online display ads drive purchases? Analyzed in R with chi-squared, Fisher exact and logistic regression, then interaction terms. The simple test was borderline (p=0.061), but the ad effect grows with impressions (interaction p<0.001). Site groups mattered: p≈0.0001 for sites 1–5, p≈0.013 for site 6."
+  },
+  {
+   "id": "project:insurance",
+   "k": "projects",
+   "title": "Medical Insurance Charges Prediction",
+   "href": "https://github.com/mahajanyash42/Medical-Insurance-Charges-Prediction",
+   "text": "Medical Insurance Charges Prediction (data science, machine learning, personal project). Goal: predict a person's medical insurance charges from age, BMI, number of children and smoking status. Exploratory analysis found smoking is the strongest driver of charges; sex and region showed little effect. Feature engineering with Min-Max scaling and one-hot encoding in scikit-learn. Compared three models by R²: linear regression 0.78, decision tree 0.71, random forest 0.86. Tuned the random forest with GridSearchCV to R² 0.874, saved it with joblib and served it in a Streamlit app."
+  },
+  {
+   "id": "project:churn",
+   "k": "projects",
+   "title": "Customer Churn Analysis",
+   "href": "https://github.com/mahajanyash42/Churn-Analysis",
+   "text": "Customer Churn Analysis (data analysis, personal project). Cleaned a telecom customer dataset in Pandas and explored what drives churn with Seaborn and Plotly. Findings: customers on month-to-month contracts, in their first months, or paying by electronic check churn more. More than 25% of churned customers are senior citizens."
+  },
+  {
+   "id": "project:etl",
+   "k": "projects",
+   "title": "ETL Order Analysis",
+   "href": "https://github.com/mahajanyash42/ETL--Order-Analysis",
+   "text": "ETL Order Analysis (data engineering and SQL, personal project). Cleaned an orders dataset in Pandas, derived sale price and revenue, and loaded it into SQL Server with SQLAlchemy. Answered five business questions: top 10 revenue products, top 5 sellers per region, month-over-month growth for 2022 vs 2023, each category's best month, and the sub-category with the highest profit growth."
+  },
+  {
+   "id": "project:netflix-ghibli",
+   "k": "projects",
+   "title": "Netflix and Ghibli analyses",
+   "href": "https://github.com/mahajanyash42/Netflix-Analysis",
+   "text": "Netflix and Ghibli analyses (data analysis, personal projects). Netflix: cleaned a movie dataset and analyzed popularity, release years and genres. Most movies (67.6%) have average popularity and only 4.3% are highly popular. Ghibli: cleaned a character dataset in Python, exported it to SQL Server and answered questions with SQL (grouping, HAVING, subqueries)."
+  },
+  {
+   "id": "project:portfolio-agent",
+   "k": "projects",
+   "title": "This portfolio's AI agent",
+   "href": "/",
+   "text": "This portfolio's AI agent. Recruiters ask questions; Claude plans which search tools to call over Yash's master knowledge document, answers with citations, and a validator checks every figure and source before the answer shows. Each tool runs hybrid search: BM25 keyword scoring plus MiniLM sentence embeddings, fused with reciprocal rank fusion. If the validator flags something, the answer goes back to Claude for one self-correction pass. A Match-a-job mode rates each job requirement as strong, partial or gap, with evidence."
+  },
+  {
+   "id": "life:overview",
+   "k": "life",
+   "title": "Life outside work",
+   "href": "/about",
+   "text": "Off the clock, Yash plays football and cricket, plays keyboard, trains in the gym and likes a stage."
+  },
+  {
+   "id": "life:football",
+   "k": "life",
+   "title": "Football",
+   "href": "/about#life-football",
+   "text": "Football: plays it and follows it closely. A lifelong Real Madrid and Cristiano Ronaldo fan."
+  },
+  {
+   "id": "life:cricket",
+   "k": "life",
+   "title": "Cricket",
+   "href": "/about#life-cricket",
+   "text": "Cricket: plays it too, and backs Team India every match."
+  },
+  {
+   "id": "life:keys",
+   "k": "life",
+   "title": "Music & YouTube",
+   "href": "/about#life-keys",
+   "text": "Music: plays keyboard and posts covers on his YouTube channel (@yashmahajan9730)."
+  },
+  {
+   "id": "life:gym",
+   "k": "life",
+   "title": "Gym",
+   "href": "/about#life-gym",
+   "text": "Gym: works out a lot. Same habit as the code: show up, track it, improve."
+  },
+  {
+   "id": "life:stage",
+   "k": "life",
+   "title": "Speaking",
+   "href": "/about#life-stage",
+   "text": "Speaking: enjoys workshops, guest lectures and talks for students and teams."
+  },
+  {
+   "id": "life:college",
+   "k": "life",
+   "title": "College achievements",
+   "href": "/about#life-college",
+   "text": "College achievements: around 23 trophies in two years, five Best Male awards and the Mr. VIT title, as Athletics Head and Sports Council Advisor at Vidyalankar Institute of Technology."
+  },
+  {
+   "id": "life:fashion",
+   "k": "life",
+   "title": "Fashion show",
+   "href": "/about#life-fashion",
+   "text": "Fashion show: led the college fashion show team: casting, rehearsals and running the show on the night."
+  },
+  {
+   "id": "life:lion",
+   "k": "life",
+   "title": "The lion photo",
+   "href": "/about#life-lion",
+   "text": "The lion photo: yes, there is a photo of Yash dressed as a lion on the portfolio."
+  }
+ ]
+}
