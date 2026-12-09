@@ -158,18 +158,23 @@ export function parseJD(t: string) {
 // Named-thing check: every capitalized term (tech, tool, employer, degree subject, acronym) in a claim must appear in the
 // retrieved sources. Catches "Java" or "Computer Science" that the numbers-and-citations check cannot.
 const STARTERS = new Set("a an the he his him yash yash's mahajan this that these those there it its overall also both and but so while with without in on at as for from by to of or if yes no not however additionally plus based through during after before since currently".split(" "));
-export function unsupportedTerms(text: string, corpus: string) {
+const NEG = /\b(no|not|never|without|cannot|can't|isn't|doesn't|don't|hasn't|haven't|lacks?|missing|gap|unable)\b|n't\b/i;
+// asked: the question or job post. A name from it may appear in a sentence that says it is NOT in his work.
+export function unsupportedTerms(text: string, corpus: string, asked = "") {
   const bare = text.replace(/\[\[[^\]]*\]\]/g, " ");
-  const lc = " " + corpus.toLowerCase().replace(/[^a-z0-9+#.]+/g, " ") + " ";
-  const has = (p: string) => lc.includes(" " + p.toLowerCase().replace(/[^a-z0-9+#.]+/g, " ").trim() + " ");
+  const norm = (x: string) => " " + x.toLowerCase().replace(/[^a-z0-9+#.]+/g, " ").replace(/\.(?=\s|$)/g, "").replace(/\s+/g, " ").trim() + " ";
+  const lc = norm(corpus), askedN = norm(asked);
+  const has = (p: string) => lc.includes(norm(p));
+  const inAsk = (p: string) => askedN.includes(norm(p));
   const out = new Set<string>();
   for (const sentence of bare.split(/(?<=[.!?:;])\s+|\n+/)) {
     const words = sentence.split(/[\s,()"“”]+/).filter(Boolean);
     let run: string[] = [];
+    const negated = NEG.test(sentence);
     const flush = () => {
       if (!run.length) return;
       const phrase = run.join(" ");
-      if (!has(phrase)) { if (run.length === 1 || run.some((w) => !has(w))) out.add(phrase); }
+      if (!has(phrase) && !(negated && inAsk(phrase))) { if (run.length === 1 || run.some((w) => !has(w) && !(negated && inAsk(w)))) out.add(phrase); }
       run = [];
     };
     words.forEach((raw, i) => {
@@ -183,14 +188,14 @@ export function unsupportedTerms(text: string, corpus: string) {
   }
   return [...out];
 }
-export function validate(text: string, seen: Set<string>) {
+export function validate(text: string, seen: Set<string>, asked = "") {
   const corpus = [...seen].map((id) => DOC.get(id)?.text || "").join(" ").toLowerCase().replace(/,/g, "");
   const bare = text.replace(/\[\[[^\]]*\]\]/g, "");
   const nums = [...new Set((bare.match(/(?:p<)?\d[\d,.]*(?:%|\+|×|\/\d+)?/g) || []).map((n) => n.replace(/[.,]$/, "")))].filter(Boolean);
   const bad = nums.filter((n) => !corpus.includes(n.toLowerCase().replace(/,/g, "")));
   const cites = [...new Set((text.match(/\[\[([a-z]+:[a-z0-9-]+)\]\]/gi) || []).map((c) => c.slice(2, -2).toLowerCase()))];
   const badC = cites.filter((c) => !seen.has(c));
-  const badT = unsupportedTerms(text, [...seen].map((id) => (DOC.get(id)?.title || "") + " " + (DOC.get(id)?.text || "")).join(" ") + " Yash Mahajan");
+  const badT = unsupportedTerms(text, [...seen].map((id) => (DOC.get(id)?.title || "") + " " + (DOC.get(id)?.text || "")).join(" ") + " Yash Mahajan", asked);
   return { nums, bad, cites, badC, badT };
 }
 
