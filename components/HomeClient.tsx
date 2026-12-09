@@ -71,6 +71,7 @@ export default function HomeClient() {
   const hiRef = useRef<HTMLDivElement>(null);
   const posesRef = useRef<HTMLDivElement>(null);
   const [still, setStill] = useState(false);
+  const [wave, setWave] = useState(false);
   const [ready, setReady] = useState(false);
   const [bubble, setBubble] = useState<{ text: string; thinking?: boolean }>({ text: BUB0 });
   const lineIdx = useRef(0);
@@ -83,9 +84,15 @@ export default function HomeClient() {
 
   useEffect(() => {
     const ua = navigator.userAgent;
-    const safari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+    // Apple's WebKit (every iPhone browser, in-app views, Mac Safari) can't show the video's see-through background
+    const apple = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || (/AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Android|Firefox|FxiOS/.test(ua));
     const v = document.createElement("video");
-    if (safari || !v.canPlayType('video/webm; codecs="vp9"')) setStill(true);
+    if (apple || !v.canPlayType('video/webm; codecs="vp9"')) {
+      setStill(true);
+      const w = new Image();
+      w.onload = () => setWave(true); // animated WebP keeps transparency on Apple devices
+      w.src = "/avatar-wave.webp";
+    }
     const t = setTimeout(() => setReady(true), 1800);
     // fit the giant headline to the screen width
     const fit = () => {
@@ -93,8 +100,10 @@ export default function HomeClient() {
       if (!h) return;
       const r = document.documentElement.style;
       r.removeProperty("--bigfs");
-      const fs = parseFloat(getComputedStyle(h).fontSize), w = h.parentElement!.clientWidth, sw = h.scrollWidth;
-      if (sw > w) r.setProperty("--bigfs", Math.floor((fs * w) / sw * 0.97) + "px");
+      const fs = parseFloat(getComputedStyle(h).fontSize), w = h.parentElement!.clientWidth;
+      // widest line: the whole headline on desktop, or the longest rotating word on its own line on phones
+      const sw = Math.max(h.scrollWidth, ...Array.from(h.querySelectorAll<HTMLElement>(":scope>span, .rot>span")).map((e) => e.scrollWidth * (e.closest(".rot") ? 1.05 : 1)));
+      if (sw > w) r.setProperty("--bigfs", Math.floor((fs * w) / sw * 0.95) + "px");
     };
     fit();
     addEventListener("resize", fit);
@@ -236,6 +245,7 @@ export default function HomeClient() {
     const on = (...ids: string[]) => { ids.forEach((i) => st.on.add(i)); draw(); };
     const done = (...ids: string[]) => { ids.forEach((i) => { st.on.delete(i); st.done.add(i); }); draw(); };
     const finish = (msg = "Done! Answer is below ↓") => {
+      if (matchMedia("(max-width:700px)").matches) setTimeout(() => document.querySelector(".card.answer")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
       setLat(((performance.now() - t0) / 1000).toFixed(2) + "s");
       document.getElementById("ym")?.classList.remove("think");
       setThinking(false); setPhase("");
@@ -337,7 +347,7 @@ export default function HomeClient() {
             <div className="poses" id="poses" ref={posesRef} onClick={nextLine}>
               {still ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img id="avimg" src="/avatar-still.webp" width={800} height={480} alt="3D cartoon avatar of Yash" />
+                <img id="avimg" src={wave ? "/avatar-wave.webp" : "/avatar-still.webp"} width={800} height={480} alt="3D cartoon avatar of Yash waving" decoding="async" />
               ) : (
                 <video id="avimg" autoPlay muted loop playsInline preload="auto" width={800} height={480} poster="/avatar-still.webp" aria-label="3D cartoon avatar of Yash waving">
                   <source src="/avatar.webm" type='video/webm; codecs="vp9"' />
