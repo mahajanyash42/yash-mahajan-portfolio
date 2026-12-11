@@ -441,3 +441,19 @@ html[data-mode=dark] .bar{background:color-mix(in srgb,var(--ink) 20%,var(--pane
  html input,html textarea{font-size:16px}
  html button:active,html .chip:active,html .explore a:active{transform:scale(.97)}
 }
+
+/* ---------- voice mode ---------- */
+.modes .vt{margin-left:auto}
+.modes .vt[aria-pressed=true]{color:var(--hot)}
+.ask .mic{flex:none;width:46px;padding:0;display:grid;place-items:center;background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+.ask .mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.ask .mic svg rect{fill:currentColor;stroke:none}
+.ask .mic.rec{background:var(--hot);color:#fff;border-color:var(--hot);animation:micpulse 1.2s ease-out infinite}
+.ask .mic .sq{width:14px;height:14px;border-radius:3px;background:#fff}
+.ask .mic.stt{opacity:.6}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hot) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.poses canvas{display:block;width:100%;height:auto;aspect-ratio:5/3}
+.poses.talking canvas{animation:talkbob 2.4s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes talkbob{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-.8deg) translateY(-2px)}70%{transform:rotate(.7deg) translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.poses.talking canvas,.ask .mic.rec{animation:none}}
+@media(max-width:520px){.modes{flex-wrap:nowrap}.modes button{padding:8px 12px}.modes .vt{padding:8px 10px}.modes .vt .vl,.modes .vt .new{display:none}}

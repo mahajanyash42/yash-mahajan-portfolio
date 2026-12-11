@@ -1,12 +1,13 @@
 // POST /api/agent — streams the agent run as NDJSON events the home page turns into the live trace.
 // Events: tool · model · text · validate · repair · final · error
+import { signChunks, speechChunks, voiceEnabled } from "@/lib/voice-server";
 import { ASK_PROMPT, JD_PROMPT, TOOLS, chat, configured, parseJD, rateLimit, runTool, splitFollowups, validate, type Msg } from "@/lib/agent-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-type Body = { q?: unknown; jd?: unknown; history?: unknown };
+type Body = { q?: unknown; jd?: unknown; history?: unknown; voice?: unknown };
 
 export async function POST(req: Request) {
   if (!configured()) return Response.json({ error: "not_configured" }, { status: 503 });
@@ -91,7 +92,15 @@ export async function POST(req: Request) {
         const flagged = [...v.bad, ...v.badT];
         const ok = calls > 0 && !v.bad.length && !v.badC.length && !v.badT.length;
         if (jd) send({ t: "final", jd: p, ok, bad: flagged, cites: v.cites.length, calls });
-        else { const [answer, followups] = splitFollowups(text); send({ t: "final", text: answer, followups, ok, bad: flagged, cites: v.cites.length, calls }); }
+        else {
+          const [answer, followups] = splitFollowups(text);
+          // voice mode: signed, speakable chunks of the same validated answer
+          // an answer with flagged claims is not read aloud; the flags are only visible on screen
+          const voice = body.voice === true && voiceEnabled()
+            ? signChunks(ok || !calls ? speechChunks(answer) : ["I found an answer, but a couple of details couldn't be fully verified, so I've flagged them on screen below."])
+            : undefined;
+          send({ t: "final", text: answer, followups, ok, bad: flagged, cites: v.cites.length, calls, voice });
+        }
       } catch (e) {
         console.error("agent run failed:", e);
         const err = e as { status?: number; detail?: string; message?: string };

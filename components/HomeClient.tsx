@@ -5,6 +5,8 @@ import { SITE, PROJECTS } from "@/data/site";
 import { route, retrieve, INTRO, PRESETS, type Chunk, type Retriever } from "@/lib/agent";
 import kbData from "@/data/kb.json";
 import evalData from "@/data/eval.json";
+import TalkingAvatar from "@/components/TalkingAvatar";
+import { canRecord, level, record, speak, stopSpeaking, transcribe, unlock, type Recording, type VoiceChunk } from "@/lib/voice-client";
 
 // id → {title, href} for rendering citations from the live agent
 const DOC = new Map((kbData as { chunks: { id: string; title: string; href: string }[] }).chunks.map((c) => [c.id, c]));
@@ -121,7 +123,9 @@ export default function HomeClient() {
   };
   const onLeave = () => { if (posesRef.current) posesRef.current.style.transform = ""; };
   const say = (text: string, thinking = false) => { clearTimeout(bubTimer.current); setBubble({ text, thinking }); };
-  const nextLine = () => { if (busy.current) return; lineIdx.current = (lineIdx.current + 1) % LINES.length; say(LINES[lineIdx.current]); };
+  const nextLine = () => {
+    if (talking) { stopSpeaking(); setTalking(false); say("Okay, I'll stop talking 🤐"); bubTimer.current = setTimeout(() => setBubble({ text: BUB0 }), 3000); return; }
+    if (busy.current) return; lineIdx.current = (lineIdx.current + 1) % LINES.length; say(LINES[lineIdx.current]); };
 
   // ---------- agent ----------
   const figRef = useRef<HTMLDivElement>(null);
@@ -138,6 +142,23 @@ export default function HomeClient() {
   const [live, setLive] = useState<Live | null>(null);
   const [phase, setPhase] = useState("");
   const [mode, setMode] = useState<"ask" | "jd">("ask");
+  // ---------- voice ----------
+  const [voiceOn, setVoiceOn] = useState(false);   // read answers aloud for typed questions too
+  const [micOk, setMicOk] = useState(false);
+  const [talking, setTalking] = useState(false);
+  const [listening, setListening] = useState<"idle" | "rec" | "stt">("idle");
+  const recRef = useRef<Recording | null>(null);
+  useEffect(() => {
+    setMicOk(canRecord());
+    setVoiceOn(localStorage.getItem("voice") === "on");
+    return () => { stopSpeaking(); recRef.current?.cancel(); };
+  }, []);
+  const toggleVoice = () => {
+    const v = !voiceOn;
+    setVoiceOn(v); localStorage.setItem("voice", v ? "on" : "off");
+    if (v) unlock(); else { stopSpeaking(); setTalking(false); }
+  };
+  const ask = (text: string, jd = false) => { if (voiceOn && !jd) unlock(); run(text, jd, voiceOn && !jd); };
   const [jdText, setJdText] = useState("");
   const history = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
 
@@ -230,14 +251,16 @@ export default function HomeClient() {
   };
 
   // ---------- live agent (OpenAI tool calling + pgvector hybrid search, via /api/agent) ----------
-  const run = async (raw: string, jd = false) => {
+  const run = async (raw: string, jd = false, voice = false) => {
     const query = raw.trim();
     if (!query || busy.current) return;
     if (jd && query.length < 40) return;
     busy.current = true;
+    stopSpeaking(); setTalking(false);
     setThinking(true); setPhase("planning"); say("", true);
     document.getElementById("ym")?.classList.add("think");
-    document.getElementById("ask-sec")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    // voice mode keeps the avatar on screen so you can watch him answer
+    if (!voice) document.getElementById("ask-sec")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     const st = stRef.current;
     st.on.clear(); st.done.clear(); draw();
     const t0 = performance.now(), lines: string[] = [];
@@ -245,7 +268,7 @@ export default function HomeClient() {
     const on = (...ids: string[]) => { ids.forEach((i) => st.on.add(i)); draw(); };
     const done = (...ids: string[]) => { ids.forEach((i) => { st.on.delete(i); st.done.add(i); }); draw(); };
     const finish = (msg = "Done! Answer is below ↓") => {
-      if (matchMedia("(max-width:700px)").matches) setTimeout(() => document.querySelector(".card.answer")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+      if (!voice && matchMedia("(max-width:700px)").matches) setTimeout(() => document.querySelector(".card.answer")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
       setLat(((performance.now() - t0) / 1000).toFixed(2) + "s");
       document.getElementById("ym")?.classList.remove("think");
       setThinking(false); setPhase("");
@@ -259,7 +282,7 @@ export default function HomeClient() {
     push('<span class="k">router</span> the LLM is planning which tools to call…');
     let res: Response | null = null;
     try {
-      res = await fetch("/api/agent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: query, jd, history: jd ? [] : history.current }) });
+      res = await fetch("/api/agent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: query, jd, voice, history: jd ? [] : history.current }) });
     } catch { res = null; }
     if (!res || res.status === 503 || !res.body) {
       busy.current = false; setThinking(false); setPhase("");
@@ -274,7 +297,7 @@ export default function HomeClient() {
       st.on.clear(); draw(); finish("Give me a sec…"); return;
     }
     const used = new Set<string>();
-    let started = false, final: Live | null = null, rawText = "";
+    let started = false, final: Live | null = null, rawText = "", voiceParts: VoiceChunk[] = [];
     const reader = res.body.getReader(), dec = new TextDecoder();
     let buf = "";
     const handle = (e: Record<string, any>) => {
@@ -304,6 +327,7 @@ export default function HomeClient() {
         final = e.jd
           ? { kind: "jd", headline: e.jd.headline, rows: e.jd.rows, followups: e.jd.followups || [], ok: e.ok, bad: e.bad || [], cites: e.cites }
           : { kind: "text", text: e.text, followups: e.followups || [], ok: e.ok, bad: e.bad || [], cites: e.cites, streaming: false };
+        if (Array.isArray(e.voice)) voiceParts = e.voice;
         setLive(final);
       } else if (e.t === "error") {
         push(`<span class="k">error</span> ${e.code === "busy" ? "the model is busy" : "run failed"}${e.status ? ` · OpenAI ${e.status}` : ""}${e.detail ? ` · ${esc(String(e.detail))}` : ""}`);
@@ -324,7 +348,47 @@ export default function HomeClient() {
       push(`<span class="ok">done</span>`);
       if (!jd && (final as Live).kind === "text") history.current = [...history.current, { role: "user" as const, content: query }, { role: "assistant" as const, content: rawText }].slice(-4);
     }
-    finish();
+    if (voice && voiceParts.length) { finish("Let me tell you…"); talk(voiceParts); }
+    else finish();
+  };
+
+  const talk = async (parts: VoiceChunk[]) => {
+    const r = await speak(parts, () => {
+      setTalking(true); clearTimeout(bubTimer.current);
+      say("🔊 Full answer + sources below ↓ (tap me to stop)");
+      const av = document.getElementById("av")?.getBoundingClientRect();
+      if (av && (av.bottom < 120 || av.top > innerHeight - 120)) document.getElementById("av")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    if (r === "stopped") return;
+    setTalking(false);
+    say(r === "failed" ? "My voice isn't working right now, but the answer is below ↓" : "Ask me something else? 🎙️");
+    bubTimer.current = setTimeout(() => setBubble({ text: BUB0 }), 6000);
+  };
+
+  // tap once to talk, tap again to send (stops by itself after 15 s)
+  const micStop = useRef<() => void>(() => {});
+  const mic = async () => {
+    if (listening === "stt") return;
+    if (listening === "rec") return micStop.current();
+    if (busy.current) return;
+    unlock(); stopSpeaking(); setTalking(false); clearTimeout(bubTimer.current);
+    try {
+      recRef.current = await record(15000, () => micStop.current());
+    } catch {
+      say("I need your mic to hear you 🎙️ (or just type below)"); return;
+    }
+    setListening("rec"); say("I'm listening… tap ■ when you're done 🎙️");
+    micStop.current = async () => {
+      const rec = recRef.current; recRef.current = null;
+      if (!rec) return;
+      setListening("stt"); say("", true);
+      const blob = await rec.stop();
+      const res = blob ? await transcribe(blob) : { error: "I didn't hear anything. Try again?" };
+      setListening("idle");
+      if (!res.text) { say(res.error || "I didn't catch that. Try again?"); return; }
+      setMode("ask"); setQ(res.text);
+      run(res.text, false, true);
+    };
   };
 
   return (
@@ -344,8 +408,10 @@ export default function HomeClient() {
               {bubble.thinking ? (<>Thinking <span className="dots"><i /><i /><i /></span></>) : bubble.text}
               {bubble.text === BUB0 && !bubble.thinking && <small style={{ display: "block", fontWeight: 500, color: "var(--mute)", fontSize: 12 }}>(or click me)</small>}
             </div>
-            <div className="poses" id="poses" ref={posesRef} onClick={nextLine}>
-              {still ? (
+            <div className={"poses" + (talking ? " talking" : "")} id="poses" ref={posesRef} onClick={nextLine}>
+              {talking ? (
+                <TalkingAvatar level={level} label="3D cartoon avatar of Yash talking" />
+              ) : still ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img id="avimg" src={wave ? "/avatar-wave.webp" : "/avatar-still.webp"} width={800} height={480} alt="3D cartoon avatar of Yash waving" decoding="async" />
               ) : (
@@ -363,16 +429,22 @@ export default function HomeClient() {
           </p>
           <div className="modes" role="tablist" aria-label="Agent mode">
             <button type="button" role="tab" aria-selected={mode === "ask"} onClick={() => setMode("ask")}>Ask a question</button>
-            <button type="button" role="tab" aria-selected={mode === "jd"} onClick={() => setMode("jd")}>Match a job <span className="new">new</span></button>
+            <button type="button" role="tab" aria-selected={mode === "jd"} onClick={() => setMode("jd")}>Match a job</button>
+            <button type="button" className="vt" aria-pressed={voiceOn} onClick={toggleVoice} title="Read answers aloud" aria-label={voiceOn ? "Voice replies on" : "Voice replies off"}>{voiceOn ? "🔊" : "🔇"}<span className="vl"> Voice</span> <span className="new">new</span></button>
           </div>
           {mode === "ask" ? (
             <>
-              <form className="ask" id="ask" onSubmit={(e) => { e.preventDefault(); run(q); }}>
+              <form className="ask" id="ask" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
                 <input id="q" autoComplete="off" maxLength={500} value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. is he a fit for an AI Forward Deployed Engineer role?" aria-label="Ask a question" />
+                {micOk && (
+                  <button type="button" className={"mic " + listening} onClick={mic} disabled={thinking || listening === "stt"} aria-label={listening === "rec" ? "Stop and send" : "Ask out loud"} title={listening === "rec" ? "Stop and send" : "Ask out loud"}>
+                    {listening === "rec" ? <span className="sq" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>}
+                  </button>
+                )}
                 <button disabled={thinking}>Run</button>
               </form>
               <div className="chips" id="chips">
-                {PRESETS.map((p) => <button key={p} className="chip" type="button" onClick={() => { setQ(p); run(p); }}>{p}</button>)}
+                {PRESETS.map((p) => <button key={p} className="chip" type="button" onClick={() => { setQ(p); ask(p); }}>{p}</button>)}
               </div>
             </>
           ) : (
@@ -440,7 +512,7 @@ export default function HomeClient() {
                 </>
               ) : <p><b>I couldn&apos;t build a match report from that.</b> Try pasting the full job description.</p>)}
               {live && live.kind !== "msg" && !thinking && live.followups.length > 0 && (
-                <div className="fus"><small>ask next →</small>{live.followups.map((f) => <button key={f} type="button" className="chip" onClick={() => { setMode("ask"); setQ(f); run(f); }}>{f}</button>)}</div>
+                <div className="fus"><small>ask next →</small>{live.followups.map((f) => <button key={f} type="button" className="chip" onClick={() => { setMode("ask"); setQ(f); ask(f); }}>{f}</button>)}</div>
               )}
               {answer && "refused" in answer && (<><p><b>I couldn&apos;t ground that in Yash&apos;s work, so I won&apos;t make something up.</b></p><p style={{ color: "var(--mute)" }}>Try asking about automation, business analysis, Microsoft, or what he does for fun.</p></>)}
               {answer && "hits" in answer && (
