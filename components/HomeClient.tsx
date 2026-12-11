@@ -5,7 +5,11 @@ import { SITE, PROJECTS } from "@/data/site";
 import { route, retrieve, INTRO, PRESETS, type Chunk, type Retriever } from "@/lib/agent";
 import kbData from "@/data/kb.json";
 import evalData from "@/data/eval.json";
+import dynamic from "next/dynamic";
 import TalkingAvatar from "@/components/TalkingAvatar";
+import type { Avatar3DConfig } from "@/components/Avatar3D";
+// three.js only downloads when a 3D avatar is switched on
+const Avatar3D = dynamic(() => import("@/components/Avatar3D"), { ssr: false });
 import { canRecord, level, record, speak, stopSpeaking, transcribe, unlock, type Recording, type VoiceChunk } from "@/lib/voice-client";
 
 // id → {title, href} for rendering citations from the live agent
@@ -148,6 +152,16 @@ export default function HomeClient() {
   const [talking, setTalking] = useState(false);
   const [listening, setListening] = useState<"idle" | "rec" | "stt">("idle");
   const recRef = useRef<Recording | null>(null);
+  // full 3D avatar: on when NEXT_PUBLIC_AVATAR_3D_URL is set, or try the stand-in with ?avatar3d=demo
+  const [av3d, setAv3d] = useState<Avatar3DConfig | null>(null);
+  const [av3dReady, setAv3dReady] = useState(false);
+  useEffect(() => {
+    const demo = new URLSearchParams(location.search).get("avatar3d");
+    const url = process.env.NEXT_PUBLIC_AVATAR_3D_URL;
+    if (demo === "off") return;
+    if (demo === "demo") setAv3d({ url: "/avatar-3d-demo.glb", body: "F" });
+    else if (url) setAv3d({ url, body: process.env.NEXT_PUBLIC_AVATAR_3D_BODY === "F" ? "F" : "M" });
+  }, []);
   useEffect(() => {
     setMicOk(canRecord());
     setVoiceOn(localStorage.getItem("voice") === "on");
@@ -408,8 +422,9 @@ export default function HomeClient() {
               {bubble.thinking ? (<>Thinking <span className="dots"><i /><i /><i /></span></>) : bubble.text}
               {bubble.text === BUB0 && !bubble.thinking && <small style={{ display: "block", fontWeight: 500, color: "var(--mute)", fontSize: 12 }}>(or click me)</small>}
             </div>
-            <div className={"poses" + (talking ? " talking" : "")} id="poses" ref={posesRef} onClick={nextLine}>
-              {talking ? (
+            <div className={"poses" + (talking ? " talking" : "") + (av3dReady ? " is3d" : "")} id="poses" ref={posesRef} onClick={nextLine}>
+              {av3d && <Avatar3D cfg={av3d} label="3D avatar of Yash" onReady={() => setAv3dReady(true)} onFail={() => { setAv3d(null); setAv3dReady(false); }} />}
+              {av3dReady ? null : talking ? (
                 <TalkingAvatar level={level} label="3D cartoon avatar of Yash talking" />
               ) : still ? (
                 // eslint-disable-next-line @next/next/no-img-element

@@ -18,10 +18,13 @@ const session = (type: "playback" | "play-and-record") => {
   if (s) try { s.type = type; } catch { /* older WebKit */ }
 };
 
-export const canRecord = () => typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
+// An optional 3D avatar can take over playback so it can lip-sync (see Avatar3D)
+export type Player = { play: (audio: AudioBuffer, text: string) => Promise<boolean>; stop: () => void };
+let player: Player | null = null;
+export const setPlayer = (p: Player | null) => { player = p; };
+export const hasPlayer = () => !!player;
 
-// must run inside a tap/click, or iOS keeps audio locked
-export function unlock() {
+export function audioContext() {
   if (!ctx) {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx = new AC();
@@ -29,10 +32,18 @@ export function unlock() {
     analyser.fftSize = 1024;
     analyser.connect(ctx.destination);
   }
+  return ctx;
+}
+
+export const canRecord = () => typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
+
+// must run inside a tap/click, or iOS keeps audio locked
+export function unlock() {
+  audioContext();
   session("playback");
-  if (ctx.state !== "running") ctx.resume().catch(() => {});
-  const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
-  s.buffer = b; s.connect(ctx.destination); s.start(0);
+  if (ctx!.state !== "running") ctx!.resume().catch(() => {});
+  const b = ctx!.createBuffer(1, 1, 22050), s = ctx!.createBufferSource();
+  s.buffer = b; s.connect(ctx!.destination); s.start(0);
 }
 
 // 0..1 mouth opening, smoothed (fast open, slower close)
@@ -51,6 +62,7 @@ export function level() {
 
 export function stopSpeaking() {
   runId++;
+  player?.stop();
   try { current?.stop(); } catch { /* already stopped */ }
   current = null;
 }
@@ -65,12 +77,12 @@ export async function speak(chunks: VoiceChunk[], onStart?: () => void): Promise
     .then((ab) => new Promise<AudioBuffer>((res, rej) => c.decodeAudioData(ab, res, rej))));
   audio.forEach((p) => p.catch(() => {}));
   let started = false;
-  for (const p of audio) {
+  for (const [i, p] of audio.entries()) {
     let b: AudioBuffer;
     try { b = await p; } catch { return started ? "done" : "failed"; }
     if (id !== runId) return "stopped";
     if (!started) { started = true; onStart?.(); }
-    const ended = await new Promise<boolean>((res) => {
+    const ended = player ? await player.play(b, chunks[i].t) : await new Promise<boolean>((res) => {
       const s = c.createBufferSource();
       s.buffer = b; s.connect(analyser!);
       s.onended = () => res(current === s);

@@ -457,3 +457,8 @@ html[data-mode=dark] .bar{background:color-mix(in srgb,var(--ink) 20%,var(--pane
 @keyframes talkbob{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-.8deg) translateY(-2px)}70%{transform:rotate(.7deg) translateY(-1px)}}
 @media(prefers-reduced-motion:reduce){.poses.talking canvas,.ask .mic.rec{animation:none}}
 @media(max-width:520px){.modes{flex-wrap:nowrap}.modes button{padding:8px 12px}.modes .vt{padding:8px 10px}.modes .vt .vl,.modes .vt .new{display:none}}
+/* full 3D avatar (TalkingHead): sits over the 2D pose while loading, replaces it once ready */
+.av3d{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.poses.is3d{aspect-ratio:5/3}
+.poses.is3d .av3d{opacity:1}
+.poses.is3d .av3d canvas{animation:none!important}
