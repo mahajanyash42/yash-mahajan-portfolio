@@ -29,7 +29,7 @@ export default function ExperienceClient() {
   return (
     <>
       <div className="wf">
-        <div className="wf-h"><span>career.run() · Dec 2023 → now</span><button type="button" onClick={() => setReplay((x) => x + 1)}>▶ Replay</button></div>
+        <div className="wf-h"><span>career.run() · Dec 2023 → now</span><button type="button" className="rp" onClick={() => setReplay((x) => x + 1)}>Replay</button></div>
         <div className="wf-b" key={replay}>
           <div className="axis" style={{ gridRow: 1 }}>{YEARS.map(([y, i]) => <span key={y} style={{ left: pct(i) }}>{y}</span>)}</div>
           {SPANS.map((s, i) => {

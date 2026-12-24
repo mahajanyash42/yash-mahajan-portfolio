@@ -10,15 +10,12 @@ export const metadata: Metadata = {
 function PhotoCard({ l, real }: { l: Life; real: boolean }) {
   return (
     <article className="pc" id={real ? "life-" + l.id : undefined} aria-hidden={real ? undefined : true}>
-      <div className="ph">
+      <div className={"ph" + (l.photo ? "" : " ic")}>
         {l.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={l.photo} alt={real ? l.t : ""} />
         ) : (
-          <>
-            <svg viewBox="0 0 100 100" aria-hidden="true" dangerouslySetInnerHTML={{ __html: l.icon }} />
-            <span className="soon">Photo coming</span>
-          </>
+          <svg viewBox="0 0 100 100" aria-hidden="true" dangerouslySetInnerHTML={{ __html: l.icon }} />
         )}
       </div>
       <h3>{l.t}</h3>
@@ -36,7 +33,7 @@ export default function AboutPage() {
       <section className="band about pagehead" id="life">
         <div className="wrap">
           <h2>Human in the loop</h2>
-          <p className="lead">Every good agent needs one. Here&apos;s the human behind this one.</p>
+          <p className="lead">Every good agent needs one. Here’s the human behind this one.</p>
 
           <article className="mcard">
             <div className="mc-top"><span className="mono">yashmahajan / human-v2026</span><span className="pill">Available for full-time roles from {SITE.startDate}</span></div>
@@ -57,12 +54,12 @@ export default function AboutPage() {
               <div className="mc-r">
                 <h3>Benchmarks</h3>
                 <div className="bench">
-                  <div><strong>~23</strong><span>trophies in two years of college</span><em>Athletics</em></div>
-                  <div><strong>5×</strong><span>Best Male award</span><em>College</em></div>
-                  <div><strong>Mr. VIT</strong><span>Vidyalankar Institute of Technology</span><em>Title</em></div>
-                  <div><strong>54</strong><span>students supported as a TA</span><em>Teaching</em></div>
-                  <div><strong>19/19</strong><span>routing tests passed by his finance agent</span><em>Evals</em></div>
-                  <div><strong>Top 3</strong><span>AGA Datathon 2026</span><em>Competition</em></div>
+                  <div><em>Athletics</em><strong>~23</strong><span>trophies in two years of college</span></div>
+                  <div><em>College</em><strong>5×</strong><span>Best Male award</span></div>
+                  <div><em>Title</em><strong>Mr. VIT</strong><span>Vidyalankar Institute of Technology</span></div>
+                  <div><em>Teaching</em><strong>54</strong><span>students supported as a TA</span></div>
+                  <div><em>Evals</em><strong>19/19</strong><span>routing tests passed by his finance agent</span></div>
+                  <div><em>Competition</em><strong>Top 3</strong><span>AGA Datathon 2026</span></div>
                 </div>
               </div>
             </div>
@@ -75,8 +72,8 @@ export default function AboutPage() {
               <svg className="loss" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
                 <path className="ax" d="M0 105H1000" />
                 <path d="M10 12 C120 20 160 48 200 55 S340 70 400 74 S560 86 600 88 S760 96 800 97 S940 100 990 101" />
-                <text x="6" y="10">loss</text>
               </svg>
+              <span className="lossl" aria-hidden="true">loss ↓</span>
               <div className="ep"><span className="n">epoch 1</span><h4>Mumbai · VIT</h4><p>B.E. in IT. Athletics Head, Sports Council Advisor, fashion show lead, Mr. VIT.</p></div>
               <div className="ep"><span className="n">epoch 2</span><h4>Jio Platforms</h4><p>Dec 2023 – Aug 2024. Cloud and DevOps across 50+ servers.</p></div>
               <div className="ep"><span className="n">epoch 3</span><h4>University of Maryland</h4><p>M.S. Information Systems &amp; AI. TA from Jan 2026, 54 students.</p></div>

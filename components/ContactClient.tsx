@@ -35,7 +35,7 @@ export default function ContactClient() {
   return (
     <div className="wrap ct">
       <div className="ct-l">
-        <h2>Let&apos;s build <i>something.</i></h2>
+        <h2>Let’s build <i>something.</i></h2>
         <p>Graduating December 2026 and looking for {SITE.roles.join(", ").replace(/, ([^,]*)$/, ", and $1")} roles.</p>
         <div className="status">
           <div><span>Status</span><b className="pill">Open to full-time roles</b></div>
