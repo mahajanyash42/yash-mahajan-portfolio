@@ -12,7 +12,7 @@ export default function ExperiencePage() {
       <section className="band sec pagehead xp" id="roles">
         <div className="wrap">
           <h2>Experience, as a <code>trace</code></h2>
-          <p className="sub2">Every role is a span. Click one to inspect what went in and what shipped.</p>
+          <p className="sub2">Every role is a span. Pick one to inspect what went in and what shipped.</p>
           <div className="xstats">
             <div className="hot"><b>4</b><span>roles running in parallel, Summer 2026</span></div>
             <div><b>54</b><span>students trained as a TA</span></div>

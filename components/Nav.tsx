@@ -19,7 +19,7 @@ export function YMLogo({ thinking = false }: { thinking?: boolean }) {
       <path className="st" id="ypath" d="M4 4L12 13L12 24" />
       <path className="st" d="M20 4L12 13" />
       <path className="st" id="mpath" d="M24 24L24 4L32 14L40 4L40 24" />
-      <g className="nds">{NODES.map(([x, y]) => <circle key={x + "-" + y} className="nd" cx={x} cy={y} r={2.6} />)}</g>
+      <g className="nds">{NODES.map(([x, y]) => <circle key={x + "-" + y} className="yn" cx={x} cy={y} r={2.6} />)}</g>
       <circle className="halo" r={4.5}><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#mpath" /></animateMotion></circle>
       <circle className="pz" r={2.3}><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#mpath" /></animateMotion></circle>
       <circle className="pz" r={2}><animateMotion dur="1.9s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#ypath" /></animateMotion></circle>

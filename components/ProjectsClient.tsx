@@ -24,7 +24,7 @@ export default function ProjectsClient() {
   return (
     <>
       <div className="belt">
-        <span className="belt-h">Most-used tools <small>click one to filter</small></span>
+        <span className="belt-h">Most-used tools <small>tap to filter</small></span>
         <div className="belt-r">
           {belt.map(([k, n]) => (
             <button key={k} type="button" className="bt" aria-pressed={tool === k} onClick={() => setTool(tool === k ? null : k)}>
@@ -41,14 +41,14 @@ export default function ProjectsClient() {
           </button>
         ))}
       </div>
-      <div className="grid">
+      <div className={"grid" + (filt === "all" && !tool ? " all" : "")}>
         {shown.map((p, i) => (
           <article key={p.slug} className="proj" id={"p-" + p.slug} onClick={(e) => { if (!(e.target as HTMLElement).closest("a")) router.push("/projects/" + p.slug); }}>
             <MiniFlow arch={p.arch} k={tick + PROJECTS.indexOf(p) * 3} />
             <div className="kind">{CATEGORY[p.c]}</div>
-            <div className="metric">{p.metric}<small>{p.metricLabel}</small></div>
             <h3>{p.name}</h3>
             <p>{p.summary}</p>
+            <div className="metric">{p.metric}<small>{p.metricLabel}</small></div>
             <div className="tags">{p.tags.map((t) => <ToolChip key={t} t={t} />)}</div>
             <div className="cardact">
               <Link className="cs" href={"/projects/" + p.slug}>Read case study →</Link>

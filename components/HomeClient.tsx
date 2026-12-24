@@ -54,7 +54,7 @@ function Rich({ text, bad = [] }: { text: string; bad?: string[] }) {
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-const BUB0 = "Hey! Ask me anything 👇";
+const BUB0 = "Hey! Ask me anything";
 const LINES = [BUB0, "Fun fact: my finance agent passed 19/19 routing tests", "I map the workflow first, then build the AI 🛠️", "Real Madrid till I die ⚽", "Try asking: what does he do for fun?", "Yes, I play keyboard too 🎹"];
 const RET: Retriever[] = ["projects", "experience", "skills", "life"];
 const DEPLOY = ["AGENTS", "AUTOMATIONS", "DASHBOARDS", "FIXES"];
@@ -156,16 +156,18 @@ export default function HomeClient() {
     const fig = figRef.current, svg = svgRef.current;
     if (!fig || !svg) return;
     const W = fig.clientWidth, H = fig.clientHeight, wide = W > 560, pos: Record<string, [number, number]> = {};
-    const nw = wide ? Math.min(124, W * 0.15) : Math.min(84, W * 0.22), nh = 44;
+    const nw = wide ? Math.min(118, W * 0.145) : Math.min(80, W * 0.215), nh = 44, pad = wide ? 20 : 12;
+    // spread n columns evenly between the card's inner edges
+    const col = (i: number, n: number) => pad + nw / 2 + (i * (W - 2 * pad - nw)) / (n - 1);
     if (wide) {
       const c = H / 2;
-      pos.q = [W * 0.08, c]; pos.router = [W * 0.27, c];
+      pos.q = [col(0, 5), c]; pos.router = [col(1, 5), c];
       RET.forEach((k, i) => (pos[k] = [W * 0.5, H * (0.14 + i * 0.24)]));
-      pos.val = [W * 0.73, c]; pos.ans = [W * 0.92, c];
+      pos.val = [col(3, 5), c]; pos.ans = [col(4, 5), c];
     } else {
-      pos.q = [W / 2, H * 0.08]; pos.router = [W / 2, H * 0.27];
-      RET.forEach((k, i) => (pos[k] = [W * (0.13 + i * 0.247), H * 0.5]));
-      pos.val = [W / 2, H * 0.73]; pos.ans = [W / 2, H * 0.92];
+      pos.q = [W / 2, H * 0.1]; pos.router = [W / 2, H * 0.27];
+      RET.forEach((k, i) => (pos[k] = [col(i, 4), H * 0.5]));
+      pos.val = [W / 2, H * 0.73]; pos.ans = [W / 2, H * 0.9];
     }
     const st = stRef.current;
     const cls = (id: string) => (st.on.has(id) ? "on" : st.done.has(id) ? "done" : "");
@@ -178,7 +180,7 @@ export default function HomeClient() {
     }).join("");
     const nd = NODES.map((n) => {
       const [x, y] = pos[n.id];
-      return `<g class="node ${cls(n.id)}"><rect x="${x - nw / 2}" y="${y - nh / 2}" width="${nw}" height="${nh}" rx="10"/><text x="${x}" y="${y - 2}" text-anchor="middle">${n.l}</text>${wide ? `<text class="sub" x="${x}" y="${y + 14}" text-anchor="middle">${n.s}</text>` : ""}</g>`;
+      return `<g class="node ${cls(n.id)}"><rect x="${x - nw / 2}" y="${y - nh / 2}" width="${nw}" height="${nh}" rx="10"/><text x="${x}" y="${wide ? y - 2 : y + 4.5}" text-anchor="middle">${n.l}</text>${wide ? `<text class="sub" x="${x}" y="${y + 14}" text-anchor="middle">${n.s}</text>` : ""}</g>`;
     }).join("");
     svg.innerHTML = ed + nd;
   }, []);
@@ -348,7 +350,7 @@ export default function HomeClient() {
               {DEPLOY.map((w, i) => <span key={w} className={i === word ? "on" : i === (word + DEPLOY.length - 1) % DEPLOY.length ? "off" : ""}>{w}.</span>)}
             </span>
           </h1>
-          <p className="side l"><b>I&apos;m Yash Mahajan.</b>{SITE.roles.join(" · ")}</p>
+          <p className="side l"><b>I&apos;m Yash Mahajan.</b>{SITE.roles.map((r) => <span className="ro" key={r}>{r}</span>)}</p>
           <p className="side r"><b>M.S. Information Systems &amp; AI</b>University of Maryland, graduating December 2026</p>
           <div className={"av" + (ready ? " ready" : "")} id="av">
             <div className="bubble" id="bub">
@@ -370,9 +372,9 @@ export default function HomeClient() {
           </div>
         </div>
         <div className="console">
-          <h2>Don&apos;t read my resume. Query it.</h2>
+          <h2>Don’t read my resume. Query it.</h2>
           <p className="lede">
-            I sit between the business and the AI. I talk to the people doing the work, map how it really runs, then build the agent or automation that fixes it, and train the team to use it. Below is a real AI agent over my real work. Ask it anything, or paste a job description, and watch it plan, call its tools and fact-check every answer before it reaches you.
+            <span className="xl">I sit between the business and the AI. </span>I talk to the people doing the work, map how it really runs, then build the agent or automation that fixes it<span className="xl">, and train the team to use it</span>. <span className="xl">Below is a real AI agent over my real work. Ask it anything</span><span className="sm">Ask my AI agent anything</span>, or paste a job description<span className="xl">, and watch it plan, call its tools and fact-check every answer before it reaches you</span>.
           </p>
           <div className="modes" role="tablist" aria-label="Agent mode">
             <button type="button" role="tab" aria-selected={mode === "ask"} onClick={() => setMode("ask")}>Ask a question</button>
@@ -414,8 +416,10 @@ export default function HomeClient() {
               </div>
             ) : null}
           </details>
-          <Link className="skip" href="/projects">In a hurry? Jump straight to the projects →</Link>{" "}
-          <a className="skip" href={SITE.resume} style={{ marginLeft: 14 }}>or grab the resume ↓</a>
+          <div className="skips">
+            <Link className="skip" href="/projects">In a hurry? Jump to the projects →</Link>
+            <a className="skip" href={SITE.resume}>Grab the resume ↓</a>
+          </div>
         </div>
       </header>
 
@@ -426,7 +430,17 @@ export default function HomeClient() {
             <div className="card"><h3><span>Execution graph</span><span className="mono">{runId}</span></h3><div className="fig" ref={figRef}><svg ref={svgRef} role="img" aria-label="Agent execution graph" /></div></div>
             <div className="card"><h3><span>Trace</span><span className="mono">{lat}</span></h3>
               <div className="log mono" ref={logRef}>
-                {log.length ? log.map((l, i) => <div key={i} dangerouslySetInnerHTML={{ __html: l }} />) : <div className="t">waiting for a query…</div>}
+                {log.length ? log.map((l, i) => <div key={i} dangerouslySetInnerHTML={{ __html: l }} />) : (
+                  <>
+                    <div className="t" style={{ marginBottom: 12 }}>waiting for a query…</div>
+                    <ul className="idle">
+                      <li><b>plan</b>pick which tools to call</li>
+                      <li><b>retrieve</b>search Yash’s work</li>
+                      <li><b>answer</b>write it with citations</li>
+                      <li><b>validate</b>check every figure and source</li>
+                    </ul>
+                  </>
+                )}
               </div>
             </div>
           </div>

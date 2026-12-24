@@ -19,7 +19,7 @@ export default function ArchFlow({ arch }: { arch: string[][] }) {
   const state = (i: number) => (step >= i * 2 + 1 ? "nd done" : step === i * 2 ? "nd on" : "nd");
   return (
     <div className="arch">
-      <div className="arch-h"><span>Architecture</span><button type="button" onClick={play}>▶ Replay</button></div>
+      <div className="arch-h"><span>Architecture</span><button type="button" className="rp" onClick={play}>Replay</button></div>
       <div className="flow">
         {arch.map((g, i) => (
           <div key={i} style={{ display: "contents" }}>
