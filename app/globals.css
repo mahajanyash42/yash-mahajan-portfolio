@@ -48,6 +48,13 @@ main{animation:fadein .45s ease both}[hidden]{display:none!important}@keyframes 
 .poses{position:relative;transform-origin:50% 90%;transition:transform .9s cubic-bezier(.2,.8,.2,1);animation:rise 1s .2s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 18px 24px rgb(0 0 0/.12));cursor:pointer}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 .poses img,.poses video{display:block;width:100%;height:auto;aspect-ratio:5/3;background:transparent}
+/* Apple devices: stacked-alpha MP4 on a WebGL canvas. A fixed shadow replaces the drop-shadow filter, which Safari would redraw every frame */
+.poses:has(.alpha){filter:none}
+.alpha{position:relative;aspect-ratio:5/3}
+.alpha::before{content:"";position:absolute;left:24%;right:24%;bottom:-3%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.16),transparent)}
+.alpha img,.alpha canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.alpha img{transition:opacity .2s}
+.alpha video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .pose{position:absolute;inset:0;opacity:0}
 .av[data-pose=wave] .pose[data-p=wave],.av[data-pose=think] .pose[data-p=think]{opacity:1}
 .av[data-pose=wave] #avimg,.av[data-pose=think] #avimg{opacity:0}
