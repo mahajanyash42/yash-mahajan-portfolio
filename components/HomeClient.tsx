@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SITE, PROJECTS } from "@/data/site";
 import { route, retrieve, INTRO, PRESETS, type Chunk, type Retriever } from "@/lib/agent";
 import kbData from "@/data/kb.json";
+import AlphaVideo from "@/components/AlphaVideo";
 import evalData from "@/data/eval.json";
 
 // id → {title, href} for rendering citations from the live agent
@@ -72,6 +73,14 @@ export default function HomeClient() {
   const posesRef = useRef<HTMLDivElement>(null);
   const [still, setStill] = useState(false);
   const [wave, setWave] = useState(false);
+  const [gl, setGl] = useState(false);
+  // fallback for Apple devices whose WebGL or MP4 playback fails: the animated WebP
+  const loadWebp = useCallback(() => {
+    setGl(false);
+    const w = new Image();
+    w.onload = () => setWave(true); // animated WebP keeps transparency on Apple devices
+    w.src = "/avatar-wave.webp";
+  }, []);
   const [ready, setReady] = useState(false);
   const [bubble, setBubble] = useState<{ text: string; thinking?: boolean }>({ text: BUB0 });
   const lineIdx = useRef(0);
@@ -87,11 +96,13 @@ export default function HomeClient() {
     // Apple's WebKit (every iPhone browser, in-app views, Mac Safari) can't show the video's see-through background
     const apple = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || (/AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Android|Firefox|FxiOS/.test(ua));
     const v = document.createElement("video");
-    if (apple || !v.canPlayType('video/webm; codecs="vp9"')) {
+    if (apple) {
+      // smooth 24fps stacked-alpha MP4 drawn through WebGL (the WebP only played at 12fps)
       setStill(true);
-      const w = new Image();
-      w.onload = () => setWave(true); // animated WebP keeps transparency on Apple devices
-      w.src = "/avatar-wave.webp";
+      setGl(true);
+    } else if (!v.canPlayType('video/webm; codecs="vp9"')) {
+      setStill(true);
+      loadWebp();
     }
     const t = setTimeout(() => setReady(true), 1800);
     // fit the giant headline to the screen width
@@ -109,7 +120,7 @@ export default function HomeClient() {
     addEventListener("resize", fit);
     document.fonts?.ready.then(fit);
     return () => { clearTimeout(t); removeEventListener("resize", fit); document.documentElement.style.removeProperty("--bigfs"); };
-  }, []);
+  }, [loadWebp]);
 
   const onMove = (e: React.PointerEvent) => {
     const el = posesRef.current;
@@ -345,7 +356,9 @@ export default function HomeClient() {
               {bubble.text === BUB0 && !bubble.thinking && <small style={{ display: "block", fontWeight: 500, color: "var(--mute)", fontSize: 12 }}>(or click me)</small>}
             </div>
             <div className="poses" id="poses" ref={posesRef} onClick={nextLine}>
-              {still ? (
+              {gl ? (
+                <AlphaVideo src="/avatar-alpha.mp4" poster="/avatar-still.webp" width={800} height={480} label="3D cartoon avatar of Yash waving" onFail={loadWebp} />
+              ) : still ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img id="avimg" src={wave ? "/avatar-wave.webp" : "/avatar-still.webp"} width={800} height={480} alt="3D cartoon avatar of Yash waving" decoding="async" />
               ) : (
